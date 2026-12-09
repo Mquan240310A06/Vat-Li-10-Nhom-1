@@ -662,3 +662,88 @@
     });
   })();
 })();
+/* ============================================================================
+   MODULE MỞ RỘNG: HỆ QUY CHIẾU BIẾN HÌNH #SEC-GALLERY & SỔ TAY THÍ NGHIỆM
+   ============================================================================ */
+(function () {
+  "use strict";
+
+  // 1. Nút bật/tắt [SỔ TAY THÍ NGHIỆM // LAB NOTES]
+  const labNotesBtn = document.getElementById("btn-lab-notes");
+  if (labNotesBtn) {
+    labNotesBtn.addEventListener("click", () => {
+      const isActive = document.body.classList.toggle("lab-notes-active");
+      labNotesBtn.setAttribute("aria-pressed", String(isActive));
+      if (window.ScrollTrigger) {
+        setTimeout(() => ScrollTrigger.refresh(), 200);
+      }
+    });
+  }
+
+  // 2. Cảm biến Hệ quy chiếu Vật lí & Quán tính cuộn trong #sec-gallery
+  const reelCards = Array.from(document.querySelectorAll("#sec-gallery .reel-card"));
+  const telemetryYear = document.getElementById("telemetry-year");
+  const telemetryFrame = document.getElementById("telemetry-frame");
+  const telemetryEq = document.getElementById("telemetry-eq");
+  const telemetryFill = document.getElementById("telemetry-fill");
+  const formulaStream = document.getElementById("kinetic-formula-stream");
+
+  if (!reelCards.length) return;
+
+  let lastScrollY = window.scrollY;
+  let currentSkew = 0;
+
+  function updateGalleryPhysicsState() {
+    const viewportCenter = window.innerWidth * 0.5;
+    let closestCard = reelCards[0];
+    let minDistance = Infinity;
+    let closestIndex = 0;
+
+    reelCards.forEach((card, index) => {
+      const rect = card.getBoundingClientRect();
+      const cardCenter = rect.left + rect.width * 0.5;
+      const dist = Math.abs(cardCenter - viewportCenter);
+      if (dist < minDistance) {
+        minDistance = dist;
+        closestCard = card;
+        closestIndex = index;
+      }
+    });
+
+    // Kích hoạt trạng thái Focus cho thẻ đang ở tâm Hệ quy chiếu
+    reelCards.forEach((card) => {
+      card.classList.toggle("is-in-focus", card === closestCard);
+    });
+
+    // Cập nhật thông số lên bảng Telemetry HUD
+    if (closestCard) {
+      if (telemetryYear) telemetryYear.textContent = closestCard.dataset.year || "1687";
+      if (telemetryFrame) telemetryFrame.textContent = closestCard.dataset.frameLabel || "";
+      if (telemetryEq) telemetryEq.textContent = closestCard.dataset.eq || "";
+      if (telemetryFill) {
+        const pct = ((closestIndex + 1) / reelCards.length) * 100;
+        telemetryFill.style.width = pct.toFixed(1) + "%";
+      }
+    }
+
+    // Hiệu ứng nghiêng quán tính vận tốc cuộn (Inertial Velocity Skew) & chạy chữ công thức nền
+    const dy = window.scrollY - lastScrollY;
+    lastScrollY = window.scrollY;
+    const targetSkew = Math.max(-4.5, Math.min(4.5, dy * -0.08));
+    currentSkew += (targetSkew - currentSkew) * 0.25;
+
+    reelCards.forEach((card) => {
+      const scaleVal = card.classList.contains("is-in-focus") ? 1.02 : 0.985;
+      card.style.transform = `skewX(${currentSkew.toFixed(2)}deg) scale(${scaleVal})`;
+    });
+
+    if (formulaStream) {
+      const shiftX = (window.scrollY * -0.35) % 1200;
+      formulaStream.style.transform = `translate3d(${shiftX}px, -50%, 0)`;
+    }
+  }
+
+  window.addEventListener("scroll", updateGalleryPhysicsState, { passive: true });
+  window.addEventListener("resize", updateGalleryPhysicsState);
+  updateGalleryPhysicsState();
+})();
