@@ -696,3 +696,266 @@ code {
     display: none;
   }
 }
+/* ============================================================================
+   NÂNG CẤP ĐỘC QUYỀN VẬT LÍ 10: HỆ QUY CHIẾU BIẾN HÌNH & SỔ TAY THÍ NGHIỆM
+   ============================================================================ */
+
+/* 1. Nút bật/tắt Sổ tay thí nghiệm (Lab Notes Mode) trên Navbar */
+.lab-notes-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.lab-notes-toggle .toggle-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.lab-notes-toggle:hover,
+.lab-notes-toggle[aria-pressed="true"] {
+  border-color: var(--vermilion);
+  background: rgba(232, 69, 30, 0.1);
+  color: var(--vermilion);
+}
+.lab-notes-toggle[aria-pressed="true"] .toggle-indicator {
+  background: var(--vermilion);
+  box-shadow: 0 0 8px var(--vermilion);
+}
+
+/* Các khối ghi chú ẩn mặc định, bung ra mượt mà khi bật [SỔ TAY THÍ NGHIỆM] */
+.lab-note-badge,
+.lab-note-inline,
+.lab-note-card {
+  display: none;
+  font-size: 0.73rem;
+  line-height: 1.55;
+  color: var(--vermilion);
+  background: rgba(232, 69, 30, 0.08);
+  border-left: 3px solid var(--vermilion);
+  padding: 8px 10px;
+  margin-top: 10px;
+}
+body.lab-notes-active .lab-note-badge,
+body.lab-notes-active .lab-note-inline,
+body.lab-notes-active .lab-note-card {
+  display: block;
+  animation: noteReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes noteReveal {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 2. Thanh Telemetry HUD ở đầu #sec-gallery */
+.gallery-telemetry-bar {
+  max-width: 1440px;
+  margin: 14px auto 0;
+  display: grid;
+  grid-template-columns: 140px 1fr 240px 160px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--line-strong);
+  font-size: 0.74rem;
+}
+.telemetry-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.telemetry-cell .t-label {
+  color: var(--ink-muted);
+}
+.telemetry-progress-mini {
+  height: 4px;
+  background: var(--line);
+  position: relative;
+  overflow: hidden;
+}
+.telemetry-progress-fill {
+  height: 100%;
+  width: 16%;
+  background: var(--vermilion);
+  transition: width 0.15s ease;
+}
+
+/* 3. Dải phương trình Vật lí chạy ngầm (Kinetic Formula Stream) */
+.horizontal-reel-viewport {
+  position: relative;
+}
+.kinetic-formula-stream {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  font-size: clamp(2.8rem, 6vw, 5.5rem);
+  font-weight: 800;
+  white-space: nowrap;
+  color: rgba(17, 17, 17, 0.045);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+/* 4. Hệ quy chiếu biến hình cho từng thẻ nhà bác học trong #sec-gallery */
+.reel-card {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.35s ease,
+              box-shadow 0.35s ease,
+              border-radius 0.45s ease;
+  will-change: transform;
+}
+.reel-card.is-in-focus {
+  border-color: var(--vermilion);
+  box-shadow: 10px 10px 0 rgba(232, 69, 30, 0.18);
+}
+
+.frame-corner-index {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+}
+.reel-card.is-in-focus .frame-corner-index {
+  color: var(--vermilion);
+  border-bottom-color: var(--vermilion);
+}
+
+.reel-photo {
+  position: relative;
+  transition: border-radius 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.4s ease;
+}
+.physics-frame-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Hình thái 3.1: Newton — Khung Trọng Trường Dọc (Gravity Vector) */
+.reel-card[data-frame-mode="gravity"].is-in-focus .reel-photo {
+  border-left: 3px solid var(--vermilion);
+  border-right: 3px solid var(--vermilion);
+}
+.vector-line-v {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: var(--vermilion);
+}
+.vector-tag {
+  position: absolute;
+  right: 22px;
+  bottom: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+}
+
+/* Hình thái 3.2: James Watt — Khung Áp Suất Nhiệt Động Bo Góc (Thermo Chamber) */
+.reel-card[data-frame-mode="thermo"] .reel-photo {
+  border-radius: 20px;
+}
+.reel-card[data-frame-mode="thermo"].is-in-focus {
+  border-radius: 24px;
+}
+.piston-gauge {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: rgba(17, 17, 17, 0.82);
+  color: #F4F1EA;
+  font-size: 0.64rem;
+  padding: 3px 8px;
+  border-radius: 99px;
+}
+
+/* Hình thái 3.3: Volta — Khung Lưỡng Cực Điện Hóa (+ / -) */
+.pole-badge {
+  position: absolute;
+  top: 10px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+}
+.pole-badge.pos {
+  left: 10px;
+  background: var(--vermilion);
+  color: #fff;
+}
+.pole-badge.neg {
+  right: 10px;
+  background: var(--cobalt);
+  color: #fff;
+}
+
+/* Hình thái 3.4: Ampère — Khung Vòm Đường Sức Từ (Magnetic Arch) */
+.reel-card[data-frame-mode="ampere"] .reel-photo {
+  border-radius: 120px 120px 12px 12px;
+}
+.compass-ring {
+  position: absolute;
+  inset: 14px;
+  border: 1px dashed rgba(232, 69, 30, 0.7);
+  border-radius: 110px 110px 8px 8px;
+}
+
+/* Hình thái 3.5: Faraday — Khung Đĩa Đồng Tròn Xoay 360 độ (Rotary Disc) */
+.reel-card[data-frame-mode="faraday-disc"] .reel-photo {
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  width: 215px;
+  height: 215px;
+  margin: 0 auto;
+  border: 2px solid var(--vermilion);
+}
+.rotor-ring-svg {
+  width: 100%;
+  height: 100%;
+  color: var(--vermilion);
+  animation: faradaySpin 14s linear infinite;
+}
+@keyframes faradaySpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Hình thái 3.6: Maxwell — Khung Lăng Kính Quang Học Cắt Vát (Optical Prism) */
+.reel-card[data-frame-mode="maxwell-prism"] .reel-photo {
+  clip-path: polygon(8% 0%, 100% 0%, 92% 100%, 0% 100%);
+}
+.spectrum-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #ff3b1d, #ffbe0b, #15803d, #1d4ed8, #7e22ce);
+}
+
+@media (max-width: 980px) {
+  .gallery-telemetry-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+}
