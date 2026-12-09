@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VẬT LÍ HỌC — Sơ Lược Về Sự Phát Triển Của Vật Lí Học | Nhóm 1</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121212'/%3E%3Crect x='6' y='6' width='20' height='20' fill='%23E63B2E'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Vietnamese Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- PRELOADER: OBYS CURTAIN & STAGGERED KINETIC TYPOGRAPHY -->
+  <div id="preloader" class="preloader" aria-hidden="false">
+    <div class="preloader-curtain curtain-top"></div>
+    <div class="preloader-curtain curtain-main"></div>
+    <div class="preloader-grid-lines">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="preloader-inner">
+      <div class="preloader-meta">
+        <span class="mono-label">TRIỂN LÃM CHUYÊN ĐỀ VẬT LÍ 10</span>
+        <span class="mono-label">NHÓM 01 — 22 CẢNH</span>
+      </div>
+
+      <div class="preloader-title-wrap">
+        <div class="line-mask">
+          <div class="preloader-word" id="preloader-word">
+            <span class="char">V</span><span class="char">Ậ</span><span class="char">T</span><span class="char space">&nbsp;</span><span class="char">L</span><span class="char">Í</span><span class="char space">&nbsp;</span><span class="char">H</span><span class="char">Ọ</span><span class="char">C</span>
+          </div>
+        </div>
+        <div class="line-mask">
+          <p class="preloader-sub" id="preloader-sub">Từ Tư Duy Triết Học Cổ Đại Đến Kỉ Nguyên Lượng Tử &amp; Vũ Trụ</p>
+        </div>
+      </div>
+
+      <div class="preloader-footer">
+        <div class="preloader-bar-track">
+          <div class="preloader-bar-fill" id="preloader-bar"></div>
+        </div>
+        <div class="preloader-counter mono-label">
+          <span id="preloader-count">000</span><span>%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEDICATED 1920x1080 HIGH-REFRESH (244+ FPS) CANVAS 2D TRANSITION CURTAIN -->
+  <canvas id="fx-curtain" class="fx-curtain" width="1920" height="1080" aria-hidden="true"></canvas>
+
+  <!-- ARCHITECTURAL SWISS EDITORIAL SHELL (100VW x 100VH, NO SCROLL) -->
+  <div id="app-shell" class="app-shell">
+    <!-- Persistent 1px Swiss Grid Overlay Rails -->
+    <div class="swiss-rails" aria-hidden="true">
+      <div class="rail rail-v rail-1"></div>
+      <div class="rail rail-v rail-2"></div>
+      <div class="rail rail-v rail-3"></div>
+    </div>
+
+    <!-- Top Editorial Masthead -->
+    <header class="hud-header">
+      <div class="hud-cell hud-brand">
+        <span class="hud-dot"></span>
+        <span class="mono-label">NHÓM 01 / VẬT LÍ HỌC</span>
+      </div>
+      <div class="hud-cell hud-chapter">
+        <span class="mono-label" id="hud-section-tag">KHỞI ĐẦU — TRIỂN LÃM LỊCH SỬ KHOA HỌC</span>
+      </div>
+      <div class="hud-cell hud-controls">
+        <button type="button" class="hud-btn mono-label" id="btn-overview" title="Phím G: Mở lưới 22 cảnh">
+          [G] LƯỚI CẢNH
+        </button>
+        <button type="button" class="hud-btn mono-label" id="btn-notes" title="Phím N: Bật/tắt lời dẫn thuyết trình">
+          [N] GHI CHÚ
+        </button>
+        <button type="button" class="hud-btn mono-label" id="btn-fullscreen" title="Phím F: Toàn màn hình">
+          [F] FULLSCREEN
+        </button>
+      </div>
+      <div class="hud-cell hud-counter">
+        <span class="counter-current" id="hud-index">01</span>
+        <span class="counter-sep">/</span>
+        <span class="counter-total" id="hud-total">22</span>
+      </div>
+    </header>
+
+    <!-- Main Stage Viewport (3D Cinema Camera Rig & Studio Floor) -->
+    <main id="stage-viewport" class="stage-viewport" role="region" aria-live="polite">
+      <!-- Dual Scene Planes -->
+      <div id="scene-layer-a" class="scene-layer is-active"></div>
+      <div id="scene-layer-b" class="scene-layer"></div>
+    </main>
+
+    <!-- Bottom Architectural Progress & Navigation Bar -->
+    <footer class="hud-footer">
+      <div class="hud-progress-line">
+        <div class="hud-progress-fill" id="hud-progress-fill"></div>
+      </div>
+      <div class="hud-footer-inner">
+        <div class="hud-cell hud-presenter-cue">
+          <span class="mono-label">DIỄN GIẢ: <strong id="hud-speaker">MINH QUÂN &amp; TUẤN MINH</strong></span>
+        </div>
+        <div class="hud-cell hud-transition-tag">
+          <span class="mono-label"><span id="hud-era-label">585 TCN — HIỆN ĐẠI</span> • <span id="hud-fps" class="accent-text">SHOWREEL 1920×1080</span></span>
+        </div>
+        <div class="hud-cell hud-nav-actions">
+          <button type="button" class="nav-step-btn mono-label" id="btn-prev" aria-label="Cảnh trước">
+            ← TRƯỚC
+          </button>
+          <span class="nav-hint mono-label">BẤM [ENTER] ĐỂ CHUYỂN CẢNH</span>
+          <button type="button" class="nav-step-btn mono-label" id="btn-next" aria-label="Cảnh tiếp theo">
+            TIẾP THEO →
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- PRESENTER NOTES OVERLAY (OBYS FORMAT.OBYS.AGENCY CUT-CORNER BEIGE MASK) -->
+  <aside id="presenter-notes" class="presenter-notes" aria-hidden="true">
+    <div class="notes-card">
+      <div class="notes-header">
+        <div class="notes-badge-group">
+          <span class="notes-tag mono-label">PRESENTER NOTES</span>
+          <span class="notes-speaker mono-label" id="notes-speaker">MINH QUÂN</span>
+        </div>
+        <button type="button" class="notes-close mono-label" id="btn-close-notes">[ESC / N] ĐÓNG</button>
+      </div>
+      <div class="notes-divider"></div>
+      <div class="notes-scene-title" id="notes-scene-title">Cảnh 01 — Bìa thuyết trình</div>
+      <div class="notes-body" id="notes-body"></div>
+      <div class="notes-footer mono-label">
+        <span id="notes-cue">NHỊP THUYẾT TRÌNH: CHẬM RÃI, ĐẦY CẢM HỨNG</span>
+        <span id="notes-index">01 / 22</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- OVERVIEW GRID (22 SCENES INDEX MATRIX - TOGGLED BY 'G') -->
+  <section id="overview-overlay" class="overview-overlay" aria-hidden="true">
+    <div class="overview-header">
+      <div class="overview-title-block">
+        <span class="mono-label accent-text">MỤC LỤC SÂN KHẤU // 22 CẢNH</span>
+        <h2>BẢN ĐỒ THUYẾT TRÌNH NHÓM 1</h2>
+      </div>
+      <button type="button" class="hud-btn mono-label" id="btn-close-overview">[G / ESC] ĐÓNG LƯỚI</button>
+    </div>
+    <div id="overview-grid" class="overview-grid"></div>
+  </section>
+
+  <!-- CDN LIBRARIES: GSAP 3 & MATTER.JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+
+  <!-- LOCAL SCRIPTS (CLASSIC NON-MODULE FOR DIRECT FILE:// EXECUTION) -->
+  <script src="slides-data.js"></script>
+  <script src="demos.js"></script>
+  <script src="transitions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
