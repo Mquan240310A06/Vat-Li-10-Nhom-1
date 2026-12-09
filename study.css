@@ -1105,3 +1105,7 @@ button:hover, .btn:hover, a.button:hover {
 @media (hover: none), (pointer: coarse) {
   .obys-cursor { display: none !important; }
 }
+#sec-check label, #sec-check .test-card, #test-summary {
+  background: #F4F3EF !important;
+  color: #111111 !important;
+}
