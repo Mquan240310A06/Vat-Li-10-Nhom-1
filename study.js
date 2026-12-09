@@ -747,5 +747,5 @@
   window.addEventListener("resize", updateGalleryPhysicsState);
   updateGalleryPhysicsState();
 })();
-/* ==========================================================================
+
    
