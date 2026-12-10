@@ -1,10 +1,10 @@
 /* ==========================================================================
-   STUDY.JS — BIÊN NIÊN SỬ VẬT LÍ HỌC (SCROLL-DRIVEN OBYS MORPH ENGINE)
-   - Lenis Smooth Scroll + GSAP ScrollTrigger Scrubbing
-   - Hero Type Parting + Chamfer-to-Rectangle Polygon Morph
-   - Pinned Astrolabe 24-Vertex Shape Morph (Circle -> Triangle -> Octagon)
-   - Pinned Horizontal Scientist Filmstrip Reel
-   - Polarity Inversion (Light -> Dark) + 3 Interactive Labs + 4-Q Self-Test
+   STUDY.JS — BIÊN NIÊN SỬ VẬT LÍ HỌC (AI STUDIO GEMINI 48-VERTEX MORPH ENGINE)
+   - Lenis + GSAP 3 + ScrollTrigger (scrub: 1.15, lagSmoothing(0))
+   - 48-Vertex Cardinal-Locked Geometry Engine (Superellipse -> Circle -> Triangle -> Octagon -> Horizon)
+   - Intl.Segmenter Vietnamese Grapheme Radial Lorentz Expansion on Hero
+   - Zero-Reflow Spatial Lens Horizontal Reel + Singularity Polarity Wipe
+   - 3 Interactive Physics Labs + 4-Question Diagnostic Self-Test
    ========================================================================== */
 
 (function () {
@@ -29,10 +29,14 @@
   var lenis = null;
   if (window.Lenis) {
     lenis = new window.Lenis({
-      duration: 1.18,
+      duration: 1.25,
       easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
-      smoothWheel: true
+      smoothWheel: true,
+      wheelMultiplier: 0.92,
+      touchMultiplier: 1.5
     });
+    window.lenis = lenis;
+
     if (window.ScrollTrigger) {
       lenis.on("scroll", window.ScrollTrigger.update);
     }
@@ -50,7 +54,6 @@
     }
   }
 
-  // Smooth anchor scrolling for top nav links
   document.querySelectorAll('.nav-links a[href^="#"]').forEach(function (a) {
     a.addEventListener("click", function (e) {
       var target = document.querySelector(a.getAttribute("href"));
@@ -80,7 +83,7 @@
 
     if (modernSec) {
       var rect = modernSec.getBoundingClientRect();
-      var shouldBeDark = rect.top < window.innerHeight * 0.50;
+      var shouldBeDark = rect.top < window.innerHeight * 0.55;
       var curTheme = document.documentElement.getAttribute("data-theme");
       var nextTheme = shouldBeDark ? "dark" : "light";
       if (curTheme !== nextTheme) {
@@ -94,158 +97,366 @@
   updateScrollTelemetry();
 
   /* ------------------------------------------------------------------------
-     2. 24-VERTEX POLYGON INTERPOLATOR FOR SCROLL-SCRUBBED SHAPE MORPHING
+     2. 48-VERTEX CARDINAL-LOCKED GEOMETRY ENGINE (FROM AI STUDIO GEMINI)
      ------------------------------------------------------------------------ */
-  var N_VERTS = 24;
-  function makeCircleVerts() {
-    var pts = [];
-    for (var i = 0; i < N_VERTS; i++) {
-      var a = (i / N_VERTS) * Math.PI * 2 - Math.PI * 0.5;
-      pts.push([50 + 48 * Math.cos(a), 50 + 48 * Math.sin(a)]);
+  var VERTEX_COUNT = 48;
+  function fmt(n) { return n.toFixed(2) + "%"; }
+  function toPolygonString(pts) {
+    return "polygon(" + pts.map(function (pt) { return fmt(pt[0]) + " " + fmt(pt[1]); }).join(", ") + ")";
+  }
+  function mapAspectPts(normPts, w, h) {
+    var minDim = Math.min(w, h);
+    var sx = (minDim / w) * 50;
+    var sy = (minDim / h) * 50;
+    return normPts.map(function (pt) { return [50 + pt[0] * sx, 50 + pt[1] * sy]; });
+  }
+  function sampleLoop(segments) {
+    var out = [];
+    for (var s = 0; s < segments.length; s++) {
+      var p0 = segments[s][0], p1 = segments[s][1], count = segments[s][2];
+      for (var i = 0; i < count; i++) {
+        var t = i / count;
+        out.push([p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t]);
+      }
     }
-    return pts;
+    return out;
   }
 
-  function samplePolygon(corners) {
-    var pts = [];
-    var segs = corners.length;
-    for (var i = 0; i < N_VERTS; i++) {
-      var f = (i / N_VERTS) * segs;
-      var idx = Math.floor(f) % segs;
-      var next = (idx + 1) % segs;
-      var t = f - Math.floor(f);
-      pts.push([
-        corners[idx][0] + (corners[next][0] - corners[idx][0]) * t,
-        corners[idx][1] + (corners[next][1] - corners[idx][1]) * t
+  var Geometry = {
+    superellipse: function (rxPct, ryPct, exp) {
+      var pts = [];
+      for (var i = 0; i < VERTEX_COUNT; i++) {
+        var a = -Math.PI / 2 + (i / VERTEX_COUNT) * Math.PI * 2;
+        var c = Math.cos(a), s = Math.sin(a);
+        var x = 50 + (c >= 0 ? 1 : -1) * Math.pow(Math.abs(c), 2 / exp) * rxPct;
+        var y = 50 + (s >= 0 ? 1 : -1) * Math.pow(Math.abs(s), 2 / exp) * ryPct;
+        pts.push([x, y]);
+      }
+      return toPolygonString(pts);
+    },
+    circle: function (w, h, radius) {
+      var norm = [];
+      for (var i = 0; i < VERTEX_COUNT; i++) {
+        var a = -Math.PI / 2 + (i / VERTEX_COUNT) * Math.PI * 2;
+        norm.push([Math.cos(a) * radius, Math.sin(a) * radius]);
+      }
+      return toPolygonString(mapAspectPts(norm, w, h));
+    },
+    prismTriangle: function (w, h, radius) {
+      var yShift = radius * 0.1;
+      var v0 = [0, -radius + yShift];
+      var v1 = [radius * Math.cos(Math.PI / 6), radius * Math.sin(Math.PI / 6) + yShift];
+      var v2 = [-radius * Math.cos(Math.PI / 6), radius * Math.sin(Math.PI / 6) + yShift];
+      return toPolygonString(mapAspectPts(sampleLoop([[v0, v1, 16], [v1, v2, 16], [v2, v0, 16]]), w, h));
+    },
+    chamferedOctagon: function (w, h, radius) {
+      var o = [];
+      for (var k = 0; k < 8; k++) {
+        var a = (-3 / 8 + k / 4) * Math.PI;
+        o.push([Math.cos(a) * radius, Math.sin(a) * radius]);
+      }
+      var topMid = [(o[7][0] + o[0][0]) * 0.5, (o[7][1] + o[0][1]) * 0.5];
+      var norm = sampleLoop([
+        [topMid, o[0], 3], [o[0], o[1], 6], [o[1], o[2], 6], [o[2], o[3], 6],
+        [o[3], o[4], 6], [o[4], o[5], 6], [o[5], o[6], 6], [o[6], o[7], 6], [o[7], topMid, 3]
       ]);
+      return toPolygonString(mapAspectPts(norm, w, h));
+    },
+    rectPct: function (left, top, right, bottom) {
+      var midX = (left + right) * 0.5;
+      return toPolygonString(sampleLoop([
+        [[midX, top], [right, top], 6],
+        [[right, top], [right, bottom], 12],
+        [[right, bottom], [left, bottom], 12],
+        [[left, bottom], [left, top], 12],
+        [[left, top], [midX, top], 6]
+      ]));
     }
-    return pts;
-  }
+  };
 
-  var SHAPE_CIRCLE = makeCircleVerts();
-  var SHAPE_TRIANGLE = samplePolygon([[50, 4], [96, 88], [4, 88]]);
-  var SHAPE_OCTAGON = samplePolygon([[22, 4], [78, 4], [96, 22], [96, 78], [78, 96], [22, 96], [4, 78], [4, 22]]);
-  var SHAPES = [SHAPE_CIRCLE, SHAPE_TRIANGLE, SHAPE_OCTAGON];
-
-  function interpShape(a, b, t) {
-    var parts = [];
-    for (var i = 0; i < N_VERTS; i++) {
-      var x = a[i][0] + (b[i][0] - a[i][0]) * t;
-      var y = a[i][1] + (b[i][1] - a[i][1]) * t;
-      parts.push(x.toFixed(2) + "% " + y.toFixed(2) + "%");
+  function splitGraphemesSafe(el) {
+    if (!el || el.dataset.splitDone === "true") {
+      return el ? Array.prototype.slice.call(el.querySelectorAll(".hero-char")) : [];
     }
-    return "polygon(" + parts.join(", ") + ")";
+    var rawText = el.textContent.replace(/\s+/g, " ").trim();
+    if (!rawText) return [];
+    el.setAttribute("aria-label", rawText);
+    var chars;
+    if (typeof Intl !== "undefined" && Intl.Segmenter) {
+      var seg = new Intl.Segmenter("vi", { granularity: "grapheme" });
+      chars = Array.from(seg.segment(rawText), function (s) { return s.segment; });
+    } else {
+      chars = Array.from(rawText);
+    }
+    el.innerHTML = "";
+    var spans = chars.map(function (ch) {
+      var span = document.createElement("span");
+      span.className = ch === " " ? "hero-char hero-char--space" : "hero-char";
+      span.setAttribute("aria-hidden", "true");
+      span.textContent = ch === " " ? "\u00A0" : ch;
+      el.appendChild(span);
+      return span;
+    });
+    el.dataset.splitDone = "true";
+    return spans;
   }
 
   /* ------------------------------------------------------------------------
-     3. GSAP SCROLLTRIGGER CHOREOGRAPHY (HERO MORPH, ASTROLABE PIN, HORIZONTAL REEL)
+     3. GSAP SCROLLTRIGGER MORPH CHOREOGRAPHY
      ------------------------------------------------------------------------ */
   if (window.gsap && window.ScrollTrigger) {
     var gsap = window.gsap;
     var ScrollTrigger = window.ScrollTrigger;
     gsap.registerPlugin(ScrollTrigger);
 
-    // A. Hero Monumental Type Parting + Chamfer-to-Rectangle Aperture Morph
-    gsap.to(".hw-left", {
-      xPercent: -14,
-      ease: "none",
-      scrollTrigger: { trigger: ".hero-section", start: "top top", end: "bottom top", scrub: 0.4 }
-    });
-    gsap.to(".hw-right", {
-      xPercent: 14,
-      ease: "none",
-      scrollTrigger: { trigger: ".hero-section", start: "top top", end: "bottom top", scrub: 0.4 }
-    });
-    gsap.fromTo("#hero-morph-frame",
-      { clipPath: "polygon(0% 0%, 88% 0%, 100% 14%, 100% 100%, 12% 100%, 0% 86%)" },
-      {
-        clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 100%)",
-        ease: "none",
-        scrollTrigger: { trigger: ".hero-section", start: "top top", end: "65% top", scrub: 0.35 }
-      }
-    );
-    gsap.fromTo("#hero-parallax-img",
-      { yPercent: -10, scale: 1.08 },
-      {
-        yPercent: 6,
-        scale: 1,
-        ease: "none",
-        scrollTrigger: { trigger: ".hero-section", start: "top top", end: "bottom top", scrub: 0.4 }
-      }
-    );
+    // A. HERO MORPH (48-vertex Superellipse -> Octagon -> Full Frame + Vietnamese Lorentz Type)
+    (function initHeroMorph() {
+      var frame = document.getElementById("hero-morph-frame");
+      var giantWord = document.getElementById("hero-giant-word");
+      var media = document.getElementById("hero-parallax-img");
+      var chars = giantWord ? splitGraphemesSafe(giantWord) : [];
 
-    // B. Pinned Section 01: Astrolabe Dial & 3-Era Shape Morph
-    var morphBox = document.getElementById("morph-aperture-box");
-    var ring = document.getElementById("astrolabe-ring");
-    var pill = document.getElementById("morph-era-pill");
-    var shapeTag = document.getElementById("morph-shape-tag");
-    var eraCards = document.querySelectorAll(".morph-era-card");
-    var morphImgs = [
-      document.getElementById("morph-img-1"),
-      document.getElementById("morph-img-2"),
-      document.getElementById("morph-img-3")
-    ];
-    var ERA_LABELS = [
-      ["585 TCN – TK XVI", "HÌNH THÁI 01: VÒNG TRÒN SUY LUẬN"],
-      ["TK XVII – TK XIX", "HÌNH THÁI 02: LĂNG KÍNH THỰC NGHIỆM"],
-      ["CUỐI TK XIX – NAY", "HÌNH THÁI 03: BÁT GIÁC LƯỢNG TỬ"]
-    ];
+      if (frame) {
+        var getStart = function () { return Geometry.superellipse(44, 44, 2.6); };
+        var getMid = function () {
+          return Geometry.chamferedOctagon(frame.offsetWidth || 420, frame.offsetHeight || 420, 0.94);
+        };
+        var getFull = function () { return Geometry.rectPct(0, 0, 100, 100); };
 
-    if (morphBox) {
-      morphBox.style.clipPath = interpShape(SHAPE_CIRCLE, SHAPE_CIRCLE, 0);
+        gsap.set(frame, { clipPath: getStart() });
+        if (media) gsap.set(media, { scale: 1.22, yPercent: -8 });
 
-      ScrollTrigger.create({
-        trigger: "#sec-morph",
-        start: "top 52px",
-        end: "+=1400",
-        pin: true,
-        scrub: 0.45,
-        onUpdate: function (self) {
-          var p = self.progress; // 0..1
-          if (ring) {
-            ring.style.transform = "rotate(" + (p * 360).toFixed(1) + "deg)";
+        var htl = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".hero-section",
+            start: "top top",
+            end: "bottom top",
+            scrub: 1.05,
+            invalidateOnRefresh: true
           }
+        });
 
-          var seg = p < 0.5 ? 0 : 1;
-          var localT = seg === 0 ? p * 2 : (p - 0.5) * 2;
-          morphBox.style.clipPath = interpShape(SHAPES[seg], SHAPES[seg + 1], localT);
-
-          var activeIdx = p < 0.34 ? 0 : (p < 0.68 ? 1 : 2);
-          eraCards.forEach(function (c, idx) {
-            c.classList.toggle("is-active", idx === activeIdx);
-          });
-          morphImgs.forEach(function (im, idx) {
-            if (im) im.classList.toggle("is-visible", idx === activeIdx);
-          });
-          if (pill) pill.textContent = ERA_LABELS[activeIdx][0];
-          if (shapeTag) shapeTag.textContent = ERA_LABELS[activeIdx][1];
+        htl.to(frame, { clipPath: getMid, duration: 0.45, ease: "power2.inOut" }, 0)
+          .to(frame, { clipPath: getFull, duration: 0.55, ease: "power3.inOut" }, 0.45);
+        if (media) {
+          htl.to(media, { scale: 1, yPercent: 6, duration: 1, ease: "power2.out" }, 0);
         }
+      }
+
+      if (giantWord && chars.length) {
+        var midIdx = (chars.length - 1) * 0.5;
+        var wtl = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".hero-section",
+            start: "top top",
+            end: "75% top",
+            scrub: 1.05
+          }
+        });
+        chars.forEach(function (ch, idx) {
+          var off = idx - midIdx;
+          wtl.to(ch, {
+            x: off * 20,
+            y: Math.abs(off) * -5,
+            rotateY: off * 4,
+            duration: 1,
+            ease: "power2.inOut"
+          }, 0);
+        });
+      }
+    })();
+
+    // B. SECTION 01 (#sec-morph) — PINNED 48-VERTEX VESSEL MORPH
+    (function initSectionMorph() {
+      var section = document.getElementById("sec-morph");
+      var aperture = document.getElementById("morph-aperture-box");
+      if (!section || !aperture) return;
+
+      var ring = document.getElementById("astrolabe-ring");
+      var pill = document.getElementById("morph-era-pill");
+      var shapeTag = document.getElementById("morph-shape-tag");
+      var img1 = document.getElementById("morph-img-1");
+      var img2 = document.getElementById("morph-img-2");
+      var img3 = document.getElementById("morph-img-3");
+      var eraCards = gsap.utils.toArray(section.querySelectorAll(".morph-era-card"));
+
+      var ERA_LABELS = [
+        ["585 TCN – TK XVI", "HÌNH THÁI 01: VÒNG TRÒN SUY LUẬN"],
+        ["TK XVII – TK XIX", "HÌNH THÁI 02: LĂNG KÍNH THỰC NGHIỆM"],
+        ["CUỐI TK XIX – NAY", "HÌNH THÁI 03: BÁT GIÁC LƯỢNG TỬ"]
+      ];
+
+      var getShapes = function () {
+        var w = aperture.offsetWidth || 360;
+        var h = aperture.offsetHeight || 360;
+        return {
+          circle: Geometry.circle(w, h, 0.94),
+          triangle: Geometry.prismTriangle(w, h, 0.96),
+          octagon: Geometry.chamferedOctagon(w, h, 0.95),
+          horizon: Geometry.rectPct(0, 12, 100, 88)
+        };
+      };
+
+      gsap.set(aperture, { clipPath: getShapes().circle });
+      if (img1) gsap.set(img1, { opacity: 1, scale: 1.06 });
+      if (img2) gsap.set(img2, { opacity: 0, scale: 1.18 });
+      if (img3) gsap.set(img3, { opacity: 0, scale: 1.18 });
+      if (ring) gsap.set(ring, { rotation: 0, scale: 1, opacity: 0.9 });
+
+      eraCards.forEach(function (card, i) {
+        card.classList.toggle("is-active", i === 0);
+        gsap.set(card, {
+          opacity: i === 0 ? 1 : 0,
+          y: i === 0 ? 0 : 38
+        });
       });
-    }
 
-    // C. Pinned Section 03: Horizontal Scientist Filmstrip Reel
-    var pinWrapper = document.getElementById("gallery-pin-wrapper");
-    var reelViewport = document.getElementById("reel-viewport");
-    var reelTrack = document.getElementById("reel-track");
-
-    if (pinWrapper && reelViewport && reelTrack) {
-      gsap.to(reelTrack, {
-        x: function () {
-          return -Math.max(0, reelTrack.scrollWidth - reelViewport.clientWidth + 60);
-        },
-        ease: "none",
+      var tl = gsap.timeline({
         scrollTrigger: {
-          trigger: pinWrapper,
+          trigger: section,
           start: "top 52px",
-          end: function () {
-            return "+=" + Math.max(600, reelTrack.scrollWidth - reelViewport.clientWidth + 240);
-          },
+          end: "+=240%",
+          scrub: 1.15,
           pin: true,
-          scrub: 0.6,
-          invalidateOnRefresh: true
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: function (self) {
+            var activeIdx = Math.min(eraCards.length - 1, Math.floor(self.progress * eraCards.length * 1.02));
+            eraCards.forEach(function (c, i) { c.classList.toggle("is-active", i === activeIdx); });
+            if (pill) pill.textContent = ERA_LABELS[activeIdx][0];
+            if (shapeTag) shapeTag.textContent = ERA_LABELS[activeIdx][1];
+          }
         }
       });
-    }
+
+      // Phase 1: Circle -> Prism Triangle
+      tl.to(aperture, { clipPath: function () { return getShapes().triangle; }, duration: 1, ease: "power2.inOut" }, 0.15);
+      if (ring) tl.to(ring, { rotation: 120, scale: 1.05, duration: 1, ease: "power2.inOut" }, 0.15);
+      if (img1) tl.to(img1, { opacity: 0, scale: 1.14, duration: 0.55, ease: "power2.inOut" }, 0.45);
+      if (img2) tl.to(img2, { opacity: 1, scale: 1.03, duration: 0.6, ease: "power2.out" }, 0.50);
+
+      // Phase 2: Prism Triangle -> Chamfered Octagon
+      tl.to(aperture, { clipPath: function () { return getShapes().octagon; }, duration: 1, ease: "power2.inOut" }, 1.35);
+      if (ring) tl.to(ring, { rotation: 240, scale: 1.10, duration: 1, ease: "power2.inOut" }, 1.35);
+      if (img2) tl.to(img2, { opacity: 0, scale: 1.12, duration: 0.55, ease: "power2.inOut" }, 1.65);
+      if (img3) tl.to(img3, { opacity: 1, scale: 1.04, duration: 0.6, ease: "power2.out" }, 1.70);
+
+      // Phase 3: Octagon -> Horizon Bar
+      tl.to(aperture, { clipPath: function () { return getShapes().horizon; }, duration: 1.05, ease: "power3.inOut" }, 2.55);
+      if (img3) tl.to(img3, { scale: 1, duration: 1.05, ease: "power2.out" }, 2.55);
+      if (ring) tl.to(ring, { rotation: 360, scale: 1.14, opacity: 0.25, duration: 1.05, ease: "power3.inOut" }, 2.55);
+
+      // Sync Era Cards cleanly without overlapping double-text ghosting
+      if (eraCards.length === 3) {
+        tl.to(eraCards[0], { opacity: 0, y: -28, duration: 0.28, ease: "power2.in" }, 0.90)
+          .to(eraCards[1], { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 1.18)
+          .to(eraCards[1], { opacity: 0, y: -28, duration: 0.28, ease: "power2.in" }, 2.10)
+          .to(eraCards[2], { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 2.38);
+      }
+    })();
+
+    // C. SECTION 03 (#sec-gallery) — SPATIAL LENS REEL + SINGULARITY PORTAL WIPE
+    (function initGalleryAndSingularity() {
+      var gallery = document.getElementById("sec-gallery");
+      var track = document.getElementById("reel-track");
+      if (!gallery || !track) return;
+
+      var cards = gsap.utils.toArray(track.querySelectorAll(".reel-card"));
+      if (!cards.length) return;
+
+      var portal = gallery.querySelector(".singularity-portal");
+      if (!portal) {
+        portal = document.createElement("div");
+        portal.className = "singularity-portal";
+        portal.setAttribute("aria-hidden", "true");
+        gallery.appendChild(portal);
+      }
+      var eventRing = gallery.querySelector(".singularity-ring");
+      if (!eventRing) {
+        eventRing = document.createElement("div");
+        eventRing.className = "singularity-ring";
+        eventRing.setAttribute("aria-hidden", "true");
+        gallery.appendChild(eventRing);
+      }
+
+      var cardData = [];
+      var winW = window.innerWidth;
+
+      function measureCards() {
+        winW = window.innerWidth;
+        cardData = cards.map(function (card) {
+          var img = card.querySelector(".reel-photo img");
+          if (img) gsap.set(img, { scale: 1.16 });
+          return {
+            el: card,
+            baseCenter: card.offsetLeft + card.offsetWidth * 0.5,
+            setScale: gsap.quickSetter(card, "scale"),
+            setRotY: gsap.quickSetter(card, "rotateY", "deg"),
+            setRotZ: gsap.quickSetter(card, "rotateZ", "deg"),
+            setY: gsap.quickSetter(card, "y", "px"),
+            setImgX: img ? gsap.quickSetter(img, "xPercent") : null,
+            setImgScale: img ? gsap.quickSetter(img, "scale") : null
+          };
+        });
+      }
+      measureCards();
+
+      var skewProxy = { skew: 0 };
+      var setSkew = gsap.quickTo(skewProxy, "skew", { duration: 0.45, ease: "power3.out" });
+      var getScrollDist = function () { return Math.max(0, track.scrollWidth - window.innerWidth); };
+
+      function updateCardMorphs(vel) {
+        var trackX = Number(gsap.getProperty(track, "x")) || 0;
+        setSkew(gsap.utils.clamp(-5.5, 5.5, (vel || 0) / -480));
+        var halfSpan = winW * 0.58;
+
+        for (var i = 0; i < cardData.length; i++) {
+          var c = cardData[i];
+          var screenCenter = c.baseCenter + trackX;
+          var norm = gsap.utils.clamp(-1.4, 1.4, (screenCenter - winW * 0.5) / halfSpan);
+          var absN = Math.min(1, Math.abs(norm));
+          var t = 1 - absN;
+          var focus = t * t * (3 - 2 * t);
+
+          c.setScale(0.86 + focus * 0.18);
+          c.setRotY(norm * -14);
+          c.setRotZ(norm * 1.8 + skewProxy.skew * 0.3);
+          c.setY(absN * 26);
+
+          var vInset = (1 - focus) * 6.5;
+          c.el.style.clipPath = "inset(" + vInset.toFixed(2) + "% 0% " + vInset.toFixed(2) + "% 0%)";
+          c.el.style.setProperty("--card-focus", focus.toFixed(3));
+
+          if (c.setImgX && c.setImgScale) {
+            c.setImgX(norm * -12);
+            c.setImgScale(1.20 - focus * 0.14);
+          }
+        }
+      }
+
+      var tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: gallery,
+          start: "top top",
+          end: function () { return "+=" + (getScrollDist() + window.innerHeight * 0.9); },
+          scrub: 1.1,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onRefreshInit: function () { gsap.set(track, { x: 0 }); },
+          onRefresh: function () { measureCards(); updateCardMorphs(0); },
+          onUpdate: function (self) { updateCardMorphs(self.getVelocity()); }
+        }
+      });
+
+      tl.to(track, { x: function () { return -getScrollDist(); }, duration: 0.80, ease: "none" }, 0)
+        .to(track, { scale: 0.92, opacity: 0.3, duration: 0.16, ease: "power2.in" }, 0.80)
+        .to(eventRing, { opacity: 1, scale: 0.45, duration: 0.06, ease: "power2.out" }, 0.80)
+        .to(portal, { clipPath: "circle(150% at 50% 50%)", duration: 0.20, ease: "power3.inOut" }, 0.80)
+        .to(eventRing, { scale: 3.4, opacity: 0, duration: 0.20, ease: "power3.inOut" }, 0.82);
+
+      updateCardMorphs(0);
+    })();
 
     // D. Reveal-Up Cards in Modern Section
     document.querySelectorAll(".reveal-up").forEach(function (card) {
@@ -260,6 +471,8 @@
         }
       );
     });
+
+    window.addEventListener("load", function () { ScrollTrigger.refresh(true); }, { once: true });
   }
 
   /* ------------------------------------------------------------------------

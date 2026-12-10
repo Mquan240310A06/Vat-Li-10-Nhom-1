@@ -43,7 +43,7 @@ body {
   color: var(--fg);
   font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
   line-height: 1.62;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1),
               color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -117,7 +117,14 @@ code {
 
 .nav-links {
   display: flex;
-  gap: 18px;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+.nav-links a,
+.nav-switch-link,
+.nav-brand span {
+  white-space: nowrap;
 }
 
 .nav-links a {
@@ -206,12 +213,18 @@ code {
   text-transform: uppercase;
   padding: 3.5vh 0 4vh;
   border-bottom: 1px solid var(--border-strong);
-  will-change: transform;
+  perspective: 900px;
+  will-change: transform, opacity;
 }
 
-.hero-giant-word span {
+.hero-giant-word .hero-char {
   display: inline-block;
-  will-change: transform;
+  will-change: transform, opacity;
+  transform-origin: 50% 60%;
+}
+
+.hero-giant-word .hero-char--space {
+  width: 0.24em;
 }
 
 .hero-editorial-grid {
@@ -362,8 +375,8 @@ code {
 
 .astrolabe-ring {
   position: absolute;
-  width: min(390px, 44vh);
-  height: min(390px, 44vh);
+  width: min(350px, 40vh);
+  height: min(350px, 40vh);
   border: 1px dashed var(--border-strong);
   border-radius: 50%;
   pointer-events: none;
@@ -407,36 +420,38 @@ code {
 
 .morph-shape-tag {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 8px 12px;
-  background: rgba(18, 18, 18, 0.85);
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  background: #121212;
   color: #F2EFE9;
   text-align: center;
   font-size: 10.5px;
+  white-space: nowrap;
+  border: 1px solid var(--border-strong);
+  z-index: 8;
 }
 
 .morph-cards-col {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  align-items: center;
 }
 
 .morph-era-card {
+  grid-area: 1 / 1;
   border: 1px solid var(--border);
   background: var(--bg-card);
-  padding: 20px 24px;
-  opacity: 0.42;
-  transform: translateX(14px);
-  transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.35s ease, background-color 0.35s ease;
+  padding: 28px 30px;
+  border-left: 4px solid var(--accent);
+  will-change: transform, opacity, filter;
+  pointer-events: none;
+  transition: border-color 0.4s ease;
 }
 
 .morph-era-card.is-active {
-  opacity: 1;
-  transform: translateX(0);
+  pointer-events: auto;
   border-color: var(--accent);
-  border-left: 4px solid var(--accent);
   background: var(--bg-elev);
 }
 
@@ -637,50 +652,87 @@ code {
 }
 
 /* ==========================================================================
-   SECTION 03: PINNED HORIZONTAL FILMSTRIP REEL
+   SECTION 03: PINNED HORIZONTAL FILMSTRIP REEL + SINGULARITY PORTAL WIPE
    ========================================================================== */
 .gallery-pin-section {
-  border-bottom: 1px solid var(--border-strong);
-}
-
-.gallery-pin-wrapper {
-  padding: 7vh 0 4vh;
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  padding-top: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   overflow: hidden;
+  border-bottom: 1px solid var(--border-strong);
+  perspective: 1400px;
+  isolation: isolate;
 }
 
 .gallery-sticky-head,
 .faraday-station-box {
+  width: 100%;
   max-width: 1440px;
   margin: 0 auto;
   padding: 0 3vw;
 }
 
-.faraday-station-box {
-  padding-bottom: 8vh;
-}
-
 .horizontal-reel-viewport {
   width: 100%;
-  overflow: hidden;
-  padding: 10px 3vw 24px;
+  overflow: visible;
+  padding: 10px 0 18px;
 }
 
 .horizontal-reel-track {
   display: flex;
-  gap: 26px;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: clamp(2rem, 4vw, 4.5rem);
+  padding-inline: clamp(14vw, 24vw, 30vw);
   width: max-content;
   will-change: transform;
+  transform-style: preserve-3d;
 }
 
 .reel-card {
-  width: clamp(310px, 28vw, 395px);
+  --card-focus: 0;
+  flex: 0 0 auto;
+  width: clamp(300px, 28vw, 400px);
   border: 1px solid var(--border-strong);
   background: var(--bg-card);
-  padding: 22px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  will-change: transform;
+  gap: 10px;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  will-change: transform, clip-path, opacity;
+  box-shadow: 0 28px 65px -24px rgba(0, 0, 0, calc(0.14 + var(--card-focus) * 0.28));
+}
+
+.singularity-portal {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background-color: #0E0E0E;
+  clip-path: circle(0% at 50% 50%);
+  will-change: clip-path;
+}
+
+.singularity-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(54vw, 54vh);
+  height: min(54vw, 54vh);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.04);
+  z-index: 41;
+  pointer-events: none;
+  opacity: 0;
+  border: 1.5px solid rgba(255, 77, 42, 0.85);
+  box-shadow: 0 0 38px rgba(255, 77, 42, 0.45), inset 0 0 36px rgba(43, 68, 255, 0.25);
+  will-change: transform, opacity;
 }
 
 .reel-year {
