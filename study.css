@@ -856,129 +856,32 @@ code {
 }
 
 /* ==========================================================================
-   FULL-SCREEN PURE-GPU SCROLL MORPH BRIDGES (244FPS TRANSFORM/OPACITY ONLY)
+   OBYS PINNED CONTENT-TO-CONTENT MORPHING (GPU TRANSFORM / BORDER-RADIUS / INSET)
    ========================================================================== */
-.morph-bridge {
-  position: relative;
-  width: 100%;
-  height: 58vh;
-  overflow: hidden;
-  border-bottom: 1px solid var(--border-strong);
-  background: var(--bg);
+#hero-giant-word span,
+.hero-col-quote,
+#hero-morph-frame,
+#morph-aperture-box,
+#sec-pisa,
+.interactive-workbench,
+#reel-track,
+.modern-pillars-grid,
+.test-card {
+  will-change: transform, opacity, clip-path, border-radius;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-.morph-bridge.bridge-dark {
-  background: #0E0E0E;
+#sec-pisa {
+  clip-path: inset(0% 0% 0% 0%);
+  transform-origin: center top;
 }
 
-.bridge-pin {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+.interactive-workbench,
+.modern-pillars-grid,
+.test-card {
+  transform-origin: center center;
 }
-
-.bridge-center-tag {
-  position: relative;
-  z-index: 6;
-  padding: 8px 18px;
-  background: #121212;
-  color: #F2EFE9;
-  border: 1px solid #FF4D2A;
-  letter-spacing: 0.16em;
-  will-change: transform, opacity;
-}
-
-/* Bridge 1: Pill-to-Stage Aperture */
-.pill-morph-box {
-  width: 78vw;
-  height: 44vh;
-  background: #121212;
-  border: 2px solid #E63B2E;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #F2EFE9;
-  will-change: transform, border-radius;
-}
-
-.pill-morph-label {
-  letter-spacing: 0.2em;
-  color: #F2EFE9;
-}
-
-/* Bridge 2: Free-Fall Drop Orb -> Split Architectural Doors */
-.drop-orb {
-  position: absolute;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #E63B2E;
-  z-index: 4;
-  will-change: transform, opacity;
-}
-
-.split-door-l,
-.split-door-r {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  background: #121212;
-  z-index: 3;
-  will-change: transform;
-}
-
-.split-door-l { left: 0; border-right: 1px solid #E63B2E; }
-.split-door-r { right: 0; border-left: 1px solid #E63B2E; }
-
-/* Bridge 3: Optical Prism -> 5-Ray Spectrum Fan */
-.prism-core {
-  position: relative;
-  z-index: 5;
-  width: 0;
-  height: 0;
-  border-left: 56px solid transparent;
-  border-right: 56px solid transparent;
-  border-bottom: 98px solid #121212;
-  filter: drop-shadow(0 0 0 2px #F2EFE9);
-  will-change: transform;
-}
-
-.prism-fan-ray {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 140vw;
-  height: 90px;
-  margin-left: -70vw;
-  margin-top: -45px;
-  transform-origin: 50% 50%;
-  will-change: transform, opacity;
-}
-
-.ray-1 { background: #121212; }
-.ray-2 { background: #2B44FF; }
-.ray-3 { background: #E63B2E; }
-.ray-4 { background: #171717; }
-.ray-5 { background: #E6E0D4; border-top: 1px solid #121212; border-bottom: 1px solid #121212; }
-
-/* Bridge 4: Quantum Hairlines -> Solid Matrix */
-.qbar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 25%;
-  transform-origin: 50% 50%;
-  will-change: transform;
-}
-.qb-1 { top: 0%; background: #FF4D2A; }
-.qb-2 { top: 25%; background: #181818; }
-.qb-3 { top: 50%; background: #2B44FF; }
-.qb-4 { top: 75%; background: #F2EFE9; }
 
 .footer-grid {
   display: flex;

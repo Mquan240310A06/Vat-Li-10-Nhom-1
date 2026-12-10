@@ -82,21 +82,45 @@
     var ScrollTrigger = window.ScrollTrigger;
     gsap.registerPlugin(ScrollTrigger);
 
-    // A. Gentle Hero Parallax (no letter splitting/rotateY jitter)
-    var heroImg = document.getElementById("hero-parallax-img");
-    if (heroImg) {
-      gsap.fromTo(heroImg,
-        { scale: 1.06, yPercent: -3 },
-        {
-          scale: 1,
-          yPercent: 3,
-          ease: "none",
-          scrollTrigger: { trigger: ".hero-section", start: "top top", end: "bottom top", scrub: true }
-        }
-      );
-    }
+    // A. MORPH 1 (#sec-top -> #sec-morph): Pin Hero, Split Title & Morph Galileo Frame into Astrolabe Aperture
+    (function initHeroToErasMorph() {
+      var secTop = document.getElementById("sec-top");
+      var heroFrame = document.getElementById("hero-morph-frame");
+      var heroImg = document.getElementById("hero-parallax-img");
+      var hwLeft = document.querySelector("#hero-giant-word .hw-left");
+      var hwMid = document.querySelector("#hero-giant-word .hw-mid");
+      var hwRight = document.querySelector("#hero-giant-word .hw-right");
+      var quoteCol = document.querySelector(".hero-col-quote");
+      if (!secTop || !heroFrame) return;
 
-    // B. Section 01 (#sec-morph): Pure-GPU Circle -> Rounded Arch -> Crisp Widescreen Frame Morph
+      var tlHero = gsap.timeline({
+        scrollTrigger: {
+          id: "obys-morph-1-hero-to-eras",
+          trigger: secTop,
+          start: "top top",
+          end: "+=105%",
+          pin: true,
+          pinSpacing: true,
+          scrub: 0.5,
+          anticipatePin: 1
+        }
+      });
+
+      if (hwLeft) tlHero.to(hwLeft, { xPercent: -35, opacity: 0, ease: "power2.inOut" }, 0);
+      if (hwRight) tlHero.to(hwRight, { xPercent: 35, opacity: 0, ease: "power2.inOut" }, 0);
+      if (hwMid) tlHero.to(hwMid, { scale: 0.65, opacity: 0, ease: "power2.inOut" }, 0.05);
+      if (quoteCol) tlHero.to(quoteCol, { y: -32, opacity: 0, ease: "power2.inOut" }, 0.05);
+      if (heroImg) tlHero.fromTo(heroImg, { scale: 1.08 }, { scale: 1.0, ease: "none" }, 0);
+
+      tlHero.to(heroFrame, {
+        scale: 0.72,
+        borderRadius: "50%",
+        borderColor: "#E63B2E",
+        ease: "power2.inOut"
+      }, 0.08);
+    })();
+
+    // B. MORPH 2 (#sec-morph -> #sec-pisa): Circle -> Arch -> Widescreen -> Vertical Plumb Slit opening #sec-pisa
     (function initSectionMorph() {
       var section = document.getElementById("sec-morph");
       var aperture = document.getElementById("morph-aperture-box");
@@ -128,15 +152,16 @@
 
       var tl = gsap.timeline({
         scrollTrigger: {
+          id: "obys-morph-2-eras-to-pisa",
           trigger: section,
           start: "top 52px",
-          end: "+=180%",
-          scrub: 0.65,
+          end: "+=230%",
+          scrub: 0.5,
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: function (self) {
-            var activeIdx = self.progress < 0.34 ? 0 : (self.progress < 0.68 ? 1 : 2);
+            var activeIdx = self.progress < 0.28 ? 0 : (self.progress < 0.58 ? 1 : 2);
             eraCards.forEach(function (c, i) { c.classList.toggle("is-active", i === activeIdx); });
             if (pill) pill.textContent = ERA_LABELS[activeIdx][0];
             if (shapeTag) shapeTag.textContent = ERA_LABELS[activeIdx][1];
@@ -144,27 +169,65 @@
         }
       });
 
-      // Smooth GPU-only morph: Circle (50%) -> Tall Arch (18%) -> Crisp Frame (0%, wide)
-      tl.to(aperture, { borderRadius: "16%", scaleX: 0.94, scaleY: 1.06, duration: 1, ease: "power2.inOut" }, 0.15)
-        .to(ring, { rotation: 180, duration: 1, ease: "power2.inOut" }, 0.15)
-        .to(img1, { opacity: 0, duration: 0.4, ease: "power1.inOut" }, 0.5)
-        .to(img2, { opacity: 1, duration: 0.4, ease: "power1.inOut" }, 0.55)
+      tl.to(aperture, { borderRadius: "16%", scaleX: 0.94, scaleY: 1.06, duration: 0.9, ease: "power2.inOut" }, 0.15)
+        .to(ring, { rotation: 180, duration: 0.9, ease: "power2.inOut" }, 0.15)
+        .to(img1, { opacity: 0, duration: 0.35, ease: "power1.inOut" }, 0.45)
+        .to(img2, { opacity: 1, duration: 0.35, ease: "power1.inOut" }, 0.5)
 
-        .to(aperture, { borderRadius: "0%", scaleX: 1.15, scaleY: 0.88, duration: 1, ease: "power2.inOut" }, 1.35)
-        .to(ring, { rotation: 360, opacity: 0.35, duration: 1, ease: "power2.inOut" }, 1.35)
-        .to(img2, { opacity: 0, duration: 0.4, ease: "power1.inOut" }, 1.7)
-        .to(img3, { opacity: 1, duration: 0.4, ease: "power1.inOut" }, 1.75);
+        .to(aperture, { borderRadius: "0%", scaleX: 1.15, scaleY: 0.88, duration: 0.9, ease: "power2.inOut" }, 1.2)
+        .to(ring, { rotation: 360, opacity: 0.35, duration: 0.9, ease: "power2.inOut" }, 1.2)
+        .to(img2, { opacity: 0, duration: 0.35, ease: "power1.inOut" }, 1.55)
+        .to(img3, { opacity: 1, duration: 0.35, ease: "power1.inOut" }, 1.6)
+
+        // Collapse aperture into vertical free-fall plumb slit leading straight into #sec-pisa
+        .to(aperture, { scaleX: 0.04, scaleY: 1.1, borderRadius: "0px", borderColor: "#E63B2E", duration: 0.65, ease: "power3.inOut" }, 2.35);
 
       if (eraCards.length === 3) {
-        tl.to(eraCards[0], { opacity: 0, y: -20, duration: 0.25 }, 0.78)
-          .to(eraCards[1], { opacity: 1, y: 0, duration: 0.3 }, 1.05)
-          .to(eraCards[1], { opacity: 0, y: -20, duration: 0.25 }, 1.98)
-          .to(eraCards[2], { opacity: 1, y: 0, duration: 0.3 }, 2.25);
+        tl.to(eraCards[0], { opacity: 0, y: -20, duration: 0.25 }, 0.72)
+          .to(eraCards[1], { opacity: 1, y: 0, duration: 0.3 }, 0.98)
+          .to(eraCards[1], { opacity: 0, y: -20, duration: 0.25 }, 1.8)
+          .to(eraCards[2], { opacity: 1, y: 0, duration: 0.3 }, 2.05);
+      }
+
+      // Open #sec-pisa directly from the vertical slit via simple 4-value inset clip-path
+      var secPisa = document.getElementById("sec-pisa");
+      if (secPisa) {
+        gsap.fromTo(secPisa,
+          { clipPath: "inset(0% 48% 0% 48%)" },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            ease: "power2.out",
+            scrollTrigger: {
+              id: "obys-morph-2b-pisa-open",
+              trigger: secPisa,
+              start: "top 90%",
+              end: "top 18%",
+              scrub: 0.5
+            }
+          }
+        );
       }
     })();
 
-    // C. Section 03 (#sec-gallery): Clean Flat Horizontal Reel + Circular Dark Wipe
+    // C. MORPH 3 & 4 (#sec-pisa -> #sec-gallery Filmstrip -> Event Horizon Singularity Polarity Wipe)
     (function initGalleryAndSingularity() {
+      var secPisa = document.getElementById("sec-pisa");
+      var pisaWorkbench = secPisa ? secPisa.querySelector(".interactive-workbench") : null;
+      if (secPisa && pisaWorkbench) {
+        gsap.to(pisaWorkbench, {
+          scaleY: 0.88,
+          clipPath: "inset(8% 0% 8% 0%)",
+          ease: "none",
+          scrollTrigger: {
+            id: "obys-morph-3-pisa-to-filmstrip",
+            trigger: secPisa,
+            start: "bottom 92%",
+            end: "bottom top",
+            scrub: 0.5
+          }
+        });
+      }
+
       var gallery = document.getElementById("sec-gallery");
       var track = document.getElementById("reel-track");
       if (!gallery || !track) return;
@@ -190,10 +253,11 @@
 
       var tl = gsap.timeline({
         scrollTrigger: {
+          id: "obys-morph-4-gallery-singularity",
           trigger: gallery,
           start: "top top",
           end: function () { return "+=" + (getScrollDist() + window.innerHeight * 0.75); },
-          scrub: 0.65,
+          scrub: 0.55,
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true
@@ -206,97 +270,50 @@
         .to(eventRing, { scale: 3.4, opacity: 0, duration: 0.22, ease: "power3.inOut" }, 0.80);
     })();
 
-    // D. 4 Full-Screen Pure-GPU Morph Bridges between Sections (244fps transform/borderRadius)
-    (function initMorphBridges() {
-      // Bridge 1: Thin Pill -> Full Exhibition Poster Aperture
-      var pillBox = document.getElementById("pill-morph-box");
-      if (pillBox) {
-        gsap.fromTo(pillBox,
-          { scaleX: 0.18, scaleY: 0.14, borderRadius: "999px" },
-          {
-            scaleX: 1.3,
-            scaleY: 1.35,
-            borderRadius: "0px",
-            ease: "none",
-            scrollTrigger: {
-              trigger: "#bridge-hero-01",
-              start: "top 88%",
-              end: "bottom 20%",
-              scrub: 0.45
+    // D. MORPH 5 (#sec-modern -> #sec-check): Symmetrical Contraction splitting into 4 Quiz Quadrants
+    (function initModernToQuizMorph() {
+      var secModern = document.getElementById("sec-modern");
+      var modernGrid = secModern ? secModern.querySelector(".modern-pillars-grid") : null;
+      var secCheck = document.getElementById("sec-check");
+      var testCards = gsap.utils.toArray("#sec-check .test-card");
+
+      if (secModern && modernGrid) {
+        gsap.to(modernGrid, {
+          scale: 0.86,
+          clipPath: "inset(10% 14% 10% 14%)",
+          ease: "power2.inOut",
+          scrollTrigger: {
+            id: "obys-morph-5a-modern-collapse",
+            trigger: secModern,
+            start: "bottom 90%",
+            end: "bottom top",
+            scrub: 0.5
+          }
+        });
+      }
+
+      if (secCheck && testCards.length > 0) {
+        testCards.forEach(function (card, idx) {
+          var fromX = (idx % 2 === 0) ? 64 : -64;
+          var fromY = (idx < 2) ? 48 : -48;
+          gsap.fromTo(card,
+            { x: fromX, y: fromY, scale: 0.88, opacity: 0.2 },
+            {
+              x: 0,
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              ease: "power2.out",
+              scrollTrigger: {
+                id: "obys-morph-5b-quiz-quadrant-" + idx,
+                trigger: secCheck,
+                start: "top 86%",
+                end: "top 22%",
+                scrub: 0.5
+              }
             }
-          }
-        );
-      }
-
-      // Bridge 2: Free-Fall Orb Drops -> Splits into Two Opposing Architectural Doors
-      var orb = document.getElementById("drop-orb");
-      var doorL = document.getElementById("split-door-l");
-      var doorR = document.getElementById("split-door-r");
-      var pisaTag = document.getElementById("bridge-pisa-tag");
-      if (orb && doorL && doorR) {
-        var b2 = gsap.timeline({
-          scrollTrigger: {
-            trigger: "#bridge-01-02",
-            start: "top 85%",
-            end: "bottom 15%",
-            scrub: 0.45
-          }
-        });
-        b2.fromTo(orb, { y: -160, scale: 0.5 }, { y: 0, scale: 1.4, duration: 0.35, ease: "power2.in" }, 0)
-          .to(orb, { scale: 0.05, opacity: 0, duration: 0.15 }, 0.35)
-          .fromTo(doorL, { xPercent: 0 }, { xPercent: -102, duration: 0.55, ease: "power2.inOut" }, 0.38)
-          .fromTo(doorR, { xPercent: 0 }, { xPercent: 102, duration: 0.55, ease: "power2.inOut" }, 0.38);
-        if (pisaTag) {
-          b2.fromTo(pisaTag, { scale: 0.8, opacity: 0 }, { scale: 1.05, opacity: 1, duration: 0.35 }, 0.42);
-        }
-      }
-
-      // Bridge 3: Optical Prism Rotates & Fans Out 5 Spectrum Rays
-      var prism = document.getElementById("prism-core");
-      var rays = gsap.utils.toArray("#bridge-02-03 .prism-fan-ray");
-      if (prism && rays.length) {
-        var angles = [-24, -12, 0, 12, 24];
-        var b3 = gsap.timeline({
-          scrollTrigger: {
-            trigger: "#bridge-02-03",
-            start: "top 88%",
-            end: "bottom 15%",
-            scrub: 0.45
-          }
-        });
-        b3.fromTo(prism, { rotation: -45, scale: 0.6 }, { rotation: 60, scale: 1.35, duration: 1, ease: "none" }, 0);
-        rays.forEach(function (ray, idx) {
-          b3.fromTo(ray,
-            { rotation: 0, scaleX: 0.05, opacity: 0.2 },
-            { rotation: angles[idx], scaleX: 1.15, opacity: 1, duration: 0.85, ease: "power2.out" },
-            0.08
           );
         });
-      }
-
-      // Bridge 4: 4 Quantum Hairlines Expand into Solid Matrix
-      var qbars = gsap.utils.toArray("#bridge-04-05 .qbar");
-      var qtag = document.getElementById("bridge-quiz-tag");
-      if (qbars.length) {
-        var b4 = gsap.timeline({
-          scrollTrigger: {
-            trigger: "#bridge-04-05",
-            start: "top 88%",
-            end: "bottom 20%",
-            scrub: 0.45
-          }
-        });
-        b4.fromTo(qbars,
-          { scaleY: 0.04, scaleX: 0.35 },
-          { scaleY: 1, scaleX: 1, stagger: 0.08, duration: 0.55, ease: "power2.inOut" },
-          0
-        ).to(qbars,
-          { xPercent: function (idx) { return idx % 2 === 0 ? -102 : 102; }, duration: 0.45, ease: "power2.in" },
-          0.55
-        );
-        if (qtag) {
-          b4.fromTo(qtag, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35 }, 0.25);
-        }
       }
     })();
 
