@@ -206,7 +206,101 @@
         .to(eventRing, { scale: 3.4, opacity: 0, duration: 0.22, ease: "power3.inOut" }, 0.80);
     })();
 
-    // D. Reveal-Up Cards in Modern Section
+    // D. 4 Full-Screen Pure-GPU Morph Bridges between Sections (244fps transform/borderRadius)
+    (function initMorphBridges() {
+      // Bridge 1: Thin Pill -> Full Exhibition Poster Aperture
+      var pillBox = document.getElementById("pill-morph-box");
+      if (pillBox) {
+        gsap.fromTo(pillBox,
+          { scaleX: 0.18, scaleY: 0.14, borderRadius: "999px" },
+          {
+            scaleX: 1.3,
+            scaleY: 1.35,
+            borderRadius: "0px",
+            ease: "none",
+            scrollTrigger: {
+              trigger: "#bridge-hero-01",
+              start: "top 88%",
+              end: "bottom 20%",
+              scrub: 0.45
+            }
+          }
+        );
+      }
+
+      // Bridge 2: Free-Fall Orb Drops -> Splits into Two Opposing Architectural Doors
+      var orb = document.getElementById("drop-orb");
+      var doorL = document.getElementById("split-door-l");
+      var doorR = document.getElementById("split-door-r");
+      var pisaTag = document.getElementById("bridge-pisa-tag");
+      if (orb && doorL && doorR) {
+        var b2 = gsap.timeline({
+          scrollTrigger: {
+            trigger: "#bridge-01-02",
+            start: "top 85%",
+            end: "bottom 15%",
+            scrub: 0.45
+          }
+        });
+        b2.fromTo(orb, { y: -160, scale: 0.5 }, { y: 0, scale: 1.4, duration: 0.35, ease: "power2.in" }, 0)
+          .to(orb, { scale: 0.05, opacity: 0, duration: 0.15 }, 0.35)
+          .fromTo(doorL, { xPercent: 0 }, { xPercent: -102, duration: 0.55, ease: "power2.inOut" }, 0.38)
+          .fromTo(doorR, { xPercent: 0 }, { xPercent: 102, duration: 0.55, ease: "power2.inOut" }, 0.38);
+        if (pisaTag) {
+          b2.fromTo(pisaTag, { scale: 0.8, opacity: 0 }, { scale: 1.05, opacity: 1, duration: 0.35 }, 0.42);
+        }
+      }
+
+      // Bridge 3: Optical Prism Rotates & Fans Out 5 Spectrum Rays
+      var prism = document.getElementById("prism-core");
+      var rays = gsap.utils.toArray("#bridge-02-03 .prism-fan-ray");
+      if (prism && rays.length) {
+        var angles = [-24, -12, 0, 12, 24];
+        var b3 = gsap.timeline({
+          scrollTrigger: {
+            trigger: "#bridge-02-03",
+            start: "top 88%",
+            end: "bottom 15%",
+            scrub: 0.45
+          }
+        });
+        b3.fromTo(prism, { rotation: -45, scale: 0.6 }, { rotation: 60, scale: 1.35, duration: 1, ease: "none" }, 0);
+        rays.forEach(function (ray, idx) {
+          b3.fromTo(ray,
+            { rotation: 0, scaleX: 0.05, opacity: 0.2 },
+            { rotation: angles[idx], scaleX: 1.15, opacity: 1, duration: 0.85, ease: "power2.out" },
+            0.08
+          );
+        });
+      }
+
+      // Bridge 4: 4 Quantum Hairlines Expand into Solid Matrix
+      var qbars = gsap.utils.toArray("#bridge-04-05 .qbar");
+      var qtag = document.getElementById("bridge-quiz-tag");
+      if (qbars.length) {
+        var b4 = gsap.timeline({
+          scrollTrigger: {
+            trigger: "#bridge-04-05",
+            start: "top 88%",
+            end: "bottom 20%",
+            scrub: 0.45
+          }
+        });
+        b4.fromTo(qbars,
+          { scaleY: 0.04, scaleX: 0.35 },
+          { scaleY: 1, scaleX: 1, stagger: 0.08, duration: 0.55, ease: "power2.inOut" },
+          0
+        ).to(qbars,
+          { xPercent: function (idx) { return idx % 2 === 0 ? -102 : 102; }, duration: 0.45, ease: "power2.in" },
+          0.55
+        );
+        if (qtag) {
+          b4.fromTo(qtag, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35 }, 0.25);
+        }
+      }
+    })();
+
+    // E. Reveal-Up Cards in Modern Section
     document.querySelectorAll(".reveal-up").forEach(function (card) {
       gsap.fromTo(card,
         { y: 24, opacity: 0 },
