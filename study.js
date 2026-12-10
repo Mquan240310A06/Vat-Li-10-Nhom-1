@@ -1,8 +1,10 @@
 /* ==========================================================================
-   STUDY.JS — BIÊN NIÊN SỬ VẬT LÍ HỌC (SẢN PHẨM B: TÀI LIỆU TƯƠNG TÁC KÉO CUỘN)
-   - Living Scroll-Scrubbed Physics Instrument Canvas (Astrolabe -> EM Wave -> Spacetime)
-   - Scroll-Triggered Light -> Dark Polarity Inversion & Mouse Drag Horizontal Reel
-   - 3 Interactive Physics Labs + 4-Question Diagnostic Self-Test (Empty/Wrong/Correct/Reset)
+   STUDY.JS — BIÊN NIÊN SỬ VẬT LÍ HỌC (SCROLL-DRIVEN OBYS MORPH ENGINE)
+   - Lenis Smooth Scroll + GSAP ScrollTrigger Scrubbing
+   - Hero Type Parting + Chamfer-to-Rectangle Polygon Morph
+   - Pinned Astrolabe 24-Vertex Shape Morph (Circle -> Triangle -> Octagon)
+   - Pinned Horizontal Scientist Filmstrip Reel
+   - Polarity Inversion (Light -> Dark) + 3 Interactive Labs + 4-Q Self-Test
    ========================================================================== */
 
 (function () {
@@ -22,8 +24,43 @@
   });
 
   /* ------------------------------------------------------------------------
-     1. SCROLL PROGRESS, POLARITY INVERSION & GSAP SCROLLTRIGGER CHOREOGRAPHY
+     1. LENIS SMOOTH SCROLL + SCROLL TELEMETRY & POLARITY INVERSION
      ------------------------------------------------------------------------ */
+  var lenis = null;
+  if (window.Lenis) {
+    lenis = new window.Lenis({
+      duration: 1.18,
+      easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
+      smoothWheel: true
+    });
+    if (window.ScrollTrigger) {
+      lenis.on("scroll", window.ScrollTrigger.update);
+    }
+    if (window.gsap && window.gsap.ticker) {
+      window.gsap.ticker.add(function (time) {
+        lenis.raf(time * 1000);
+      });
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      function rafLenis(time) {
+        lenis.raf(time);
+        requestAnimationFrame(rafLenis);
+      }
+      requestAnimationFrame(rafLenis);
+    }
+  }
+
+  // Smooth anchor scrolling for top nav links
+  document.querySelectorAll('.nav-links a[href^="#"]').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var target = document.querySelector(a.getAttribute("href"));
+      if (target && lenis) {
+        e.preventDefault();
+        lenis.scrollTo(target, { offset: -54 });
+      }
+    });
+  });
+
   var modernSec = document.getElementById("sec-modern");
 
   function updateScrollTelemetry() {
@@ -41,10 +78,9 @@
       scrollBarEl.style.width = (scrollNorm * 100).toFixed(2) + "%";
     }
 
-    // Smooth Polarity Inversion when scrolling into Modern Physics (1900 - Present)
     if (modernSec) {
       var rect = modernSec.getBoundingClientRect();
-      var shouldBeDark = rect.top < window.innerHeight * 0.48;
+      var shouldBeDark = rect.top < window.innerHeight * 0.50;
       var curTheme = document.documentElement.getAttribute("data-theme");
       var nextTheme = shouldBeDark ? "dark" : "light";
       if (curTheme !== nextTheme) {
@@ -57,83 +93,177 @@
   window.addEventListener("resize", updateScrollTelemetry);
   updateScrollTelemetry();
 
+  /* ------------------------------------------------------------------------
+     2. 24-VERTEX POLYGON INTERPOLATOR FOR SCROLL-SCRUBBED SHAPE MORPHING
+     ------------------------------------------------------------------------ */
+  var N_VERTS = 24;
+  function makeCircleVerts() {
+    var pts = [];
+    for (var i = 0; i < N_VERTS; i++) {
+      var a = (i / N_VERTS) * Math.PI * 2 - Math.PI * 0.5;
+      pts.push([50 + 48 * Math.cos(a), 50 + 48 * Math.sin(a)]);
+    }
+    return pts;
+  }
+
+  function samplePolygon(corners) {
+    var pts = [];
+    var segs = corners.length;
+    for (var i = 0; i < N_VERTS; i++) {
+      var f = (i / N_VERTS) * segs;
+      var idx = Math.floor(f) % segs;
+      var next = (idx + 1) % segs;
+      var t = f - Math.floor(f);
+      pts.push([
+        corners[idx][0] + (corners[next][0] - corners[idx][0]) * t,
+        corners[idx][1] + (corners[next][1] - corners[idx][1]) * t
+      ]);
+    }
+    return pts;
+  }
+
+  var SHAPE_CIRCLE = makeCircleVerts();
+  var SHAPE_TRIANGLE = samplePolygon([[50, 4], [96, 88], [4, 88]]);
+  var SHAPE_OCTAGON = samplePolygon([[22, 4], [78, 4], [96, 22], [96, 78], [78, 96], [22, 96], [4, 78], [4, 22]]);
+  var SHAPES = [SHAPE_CIRCLE, SHAPE_TRIANGLE, SHAPE_OCTAGON];
+
+  function interpShape(a, b, t) {
+    var parts = [];
+    for (var i = 0; i < N_VERTS; i++) {
+      var x = a[i][0] + (b[i][0] - a[i][0]) * t;
+      var y = a[i][1] + (b[i][1] - a[i][1]) * t;
+      parts.push(x.toFixed(2) + "% " + y.toFixed(2) + "%");
+    }
+    return "polygon(" + parts.join(", ") + ")";
+  }
+
+  /* ------------------------------------------------------------------------
+     3. GSAP SCROLLTRIGGER CHOREOGRAPHY (HERO MORPH, ASTROLABE PIN, HORIZONTAL REEL)
+     ------------------------------------------------------------------------ */
   if (window.gsap && window.ScrollTrigger) {
-    window.gsap.registerPlugin(window.ScrollTrigger);
+    var gsap = window.gsap;
+    var ScrollTrigger = window.ScrollTrigger;
+    gsap.registerPlugin(ScrollTrigger);
 
-    // Monumental Hero Word Scroll Scrub
-    window.gsap.to("#hero-giant-word", {
-      scale: 0.88,
-      yPercent: -12,
+    // A. Hero Monumental Type Parting + Chamfer-to-Rectangle Aperture Morph
+    gsap.to(".hw-left", {
+      xPercent: -14,
       ease: "none",
-      scrollTrigger: {
-        trigger: ".hero-section",
-        start: "top top",
-        end: "bottom top",
-        scrub: 0.35
-      }
+      scrollTrigger: { trigger: ".hero-section", start: "top top", end: "bottom top", scrub: 0.4 }
     });
-
-    // Parallax portrait drift
-    var pImg = document.querySelector("[data-parallax]");
-    if (pImg) {
-      window.gsap.fromTo(pImg, { yPercent: -8 }, {
-        yPercent: 6,
+    gsap.to(".hw-right", {
+      xPercent: 14,
+      ease: "none",
+      scrollTrigger: { trigger: ".hero-section", start: "top top", end: "bottom top", scrub: 0.4 }
+    });
+    gsap.fromTo("#hero-morph-frame",
+      { clipPath: "polygon(0% 0%, 88% 0%, 100% 14%, 100% 100%, 12% 100%, 0% 86%)" },
+      {
+        clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 100%)",
         ease: "none",
-        scrollTrigger: {
-          trigger: ".hero-section",
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.4
+        scrollTrigger: { trigger: ".hero-section", start: "top top", end: "65% top", scrub: 0.35 }
+      }
+    );
+    gsap.fromTo("#hero-parallax-img",
+      { yPercent: -10, scale: 1.08 },
+      {
+        yPercent: 6,
+        scale: 1,
+        ease: "none",
+        scrollTrigger: { trigger: ".hero-section", start: "top top", end: "bottom top", scrub: 0.4 }
+      }
+    );
+
+    // B. Pinned Section 01: Astrolabe Dial & 3-Era Shape Morph
+    var morphBox = document.getElementById("morph-aperture-box");
+    var ring = document.getElementById("astrolabe-ring");
+    var pill = document.getElementById("morph-era-pill");
+    var shapeTag = document.getElementById("morph-shape-tag");
+    var eraCards = document.querySelectorAll(".morph-era-card");
+    var morphImgs = [
+      document.getElementById("morph-img-1"),
+      document.getElementById("morph-img-2"),
+      document.getElementById("morph-img-3")
+    ];
+    var ERA_LABELS = [
+      ["585 TCN – TK XVI", "HÌNH THÁI 01: VÒNG TRÒN SUY LUẬN"],
+      ["TK XVII – TK XIX", "HÌNH THÁI 02: LĂNG KÍNH THỰC NGHIỆM"],
+      ["CUỐI TK XIX – NAY", "HÌNH THÁI 03: BÁT GIÁC LƯỢNG TỬ"]
+    ];
+
+    if (morphBox) {
+      morphBox.style.clipPath = interpShape(SHAPE_CIRCLE, SHAPE_CIRCLE, 0);
+
+      ScrollTrigger.create({
+        trigger: "#sec-morph",
+        start: "top 52px",
+        end: "+=1400",
+        pin: true,
+        scrub: 0.45,
+        onUpdate: function (self) {
+          var p = self.progress; // 0..1
+          if (ring) {
+            ring.style.transform = "rotate(" + (p * 360).toFixed(1) + "deg)";
+          }
+
+          var seg = p < 0.5 ? 0 : 1;
+          var localT = seg === 0 ? p * 2 : (p - 0.5) * 2;
+          morphBox.style.clipPath = interpShape(SHAPES[seg], SHAPES[seg + 1], localT);
+
+          var activeIdx = p < 0.34 ? 0 : (p < 0.68 ? 1 : 2);
+          eraCards.forEach(function (c, idx) {
+            c.classList.toggle("is-active", idx === activeIdx);
+          });
+          morphImgs.forEach(function (im, idx) {
+            if (im) im.classList.toggle("is-visible", idx === activeIdx);
+          });
+          if (pill) pill.textContent = ERA_LABELS[activeIdx][0];
+          if (shapeTag) shapeTag.textContent = ERA_LABELS[activeIdx][1];
         }
       });
     }
 
-    // Reveal-up cards on scroll
-    var cards = document.querySelectorAll(".reveal-up");
-    cards.forEach(function (card) {
-      window.gsap.fromTo(card,
-        { y: 34, opacity: 0 },
+    // C. Pinned Section 03: Horizontal Scientist Filmstrip Reel
+    var pinWrapper = document.getElementById("gallery-pin-wrapper");
+    var reelViewport = document.getElementById("reel-viewport");
+    var reelTrack = document.getElementById("reel-track");
+
+    if (pinWrapper && reelViewport && reelTrack) {
+      gsap.to(reelTrack, {
+        x: function () {
+          return -Math.max(0, reelTrack.scrollWidth - reelViewport.clientWidth + 60);
+        },
+        ease: "none",
+        scrollTrigger: {
+          trigger: pinWrapper,
+          start: "top 52px",
+          end: function () {
+            return "+=" + Math.max(600, reelTrack.scrollWidth - reelViewport.clientWidth + 240);
+          },
+          pin: true,
+          scrub: 0.6,
+          invalidateOnRefresh: true
+        }
+      });
+    }
+
+    // D. Reveal-Up Cards in Modern Section
+    document.querySelectorAll(".reveal-up").forEach(function (card) {
+      gsap.fromTo(card,
+        { y: 32, opacity: 0 },
         {
           y: 0,
           opacity: 1,
           duration: 0.72,
           ease: "power3.out",
-          scrollTrigger: {
-            trigger: card,
-            start: "top 88%",
-            once: true
-          }
+          scrollTrigger: { trigger: card, start: "top 88%", once: true }
         }
       );
     });
   }
 
-  // Mouse Drag-to-Scroll on Horizontal Scientists Filmstrip (#reel-viewport)
-  (function initDragReel() {
-    var vp = document.getElementById("reel-viewport");
-    if (!vp) return;
-    var isDown = false, startX = 0, scrollLeft = 0;
-    vp.style.cursor = "grab";
-    vp.addEventListener("mousedown", function (e) {
-      isDown = true;
-      vp.style.cursor = "grabbing";
-      startX = e.pageX - vp.offsetLeft;
-      scrollLeft = vp.scrollLeft;
-    });
-    window.addEventListener("mouseup", function () {
-      isDown = false;
-      vp.style.cursor = "grab";
-    });
-    vp.addEventListener("mousemove", function (e) {
-      if (!isDown) return;
-      e.preventDefault();
-      var x = e.pageX - vp.offsetLeft;
-      vp.scrollLeft = scrollLeft - (x - startX) * 1.4;
-    });
-  })();
-
   /* ------------------------------------------------------------------------
-     2. LIVING BACKGROUND INSTRUMENT CANVAS (ASTROLABE -> EM WAVE -> SPACETIME)
+     4. LIVING BACKGROUND INSTRUMENT CANVAS (ASTROLABE -> EM WAVE -> SPACETIME)
      ------------------------------------------------------------------------ */
   (function initChronicleCanvas() {
     var cv = document.getElementById("chronicle-canvas");
@@ -160,53 +290,34 @@
 
       var dark = document.documentElement.getAttribute("data-theme") === "dark";
       var lineCol = dark ? "rgba(242,239,233,0.14)" : "rgba(18,18,18,0.10)";
-      var accCol = dark ? "rgba(255,77,42,0.45)" : "rgba(230,59,46,0.34)";
+      var accCol = dark ? "rgba(255,77,42,0.42)" : "rgba(230,59,46,0.32)";
 
-      if (scrollNorm < 0.36) {
-        // Era 1: Astrolabe Dial & Galilean Pendulum synced to scroll
-        var cx = w * 0.82, cy = h * 0.46;
-        var r = Math.min(w, h) * 0.32;
+      if (scrollNorm < 0.38) {
+        var cx = w * 0.84, cy = h * 0.46;
+        var r = Math.min(w, h) * 0.30;
         ctx.strokeStyle = lineCol;
         ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.arc(cx, cy, r * 0.68, 0, Math.PI * 2); ctx.stroke();
 
         var ang = scrollNorm * Math.PI * 8 + now * 0.0004;
-        for (var i = 0; i < 24; i++) {
-          var a = (i / 24) * Math.PI * 2 + ang * 0.25;
-          ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(a) * (r - 10), cy + Math.sin(a) * (r - 10));
-          ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-          ctx.stroke();
-        }
         ctx.strokeStyle = accCol;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
         ctx.stroke();
       } else if (scrollNorm < 0.68) {
-        // Era 2: Traveling Classical Electromagnetic Wave (Faraday - Maxwell)
         ctx.strokeStyle = accCol;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         for (var x = 0; x <= w; x += 18) {
-          var y = h * 0.5 + Math.sin(x * 0.012 - scrollNorm * 35 - now * 0.002) * (65 + Math.min(50, Math.abs(smoothVel) * 1.5));
+          var y = h * 0.5 + Math.sin(x * 0.012 - scrollNorm * 35 - now * 0.002) * (60 + Math.min(48, Math.abs(smoothVel) * 1.4));
           if (x === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
         ctx.stroke();
-
-        ctx.strokeStyle = lineCol;
-        ctx.beginPath();
-        for (var x2 = 0; x2 <= w; x2 += 18) {
-          var y2 = h * 0.5 + Math.cos(x2 * 0.012 - scrollNorm * 35 - now * 0.002) * 48;
-          if (x2 === 0) ctx.moveTo(x2, y2);
-          else ctx.lineTo(x2, y2);
-        }
-        ctx.stroke();
       } else {
-        // Era 3: Modern Physics Warped Spacetime Grid responding to cursor
         var cols = 16, rows = 10;
         var sx = w / cols, sy = h / rows;
         ctx.strokeStyle = lineCol;
@@ -231,7 +342,7 @@
   })();
 
   /* ------------------------------------------------------------------------
-     3. TRẠM TƯƠNG TÁC 01: THÍ NGHIỆM THÁP PISA & KIỂM CHỨNG GIẢ THUYẾT
+     5. TRẠM TƯƠNG TÁC 01: THÍ NGHIỆM THÁP PISA & KIỂM CHỨNG GIẢ THUYẾT
      ------------------------------------------------------------------------ */
   (function initPisaStation() {
     var cv = document.getElementById("pisa-lab-canvas");
@@ -260,13 +371,11 @@
       ctx.fillStyle = "#EAE4D7";
       ctx.fillRect(0, 0, W, H);
 
-      // Grid & height markers
       ctx.strokeStyle = "rgba(18,18,18,0.10)";
       for (var y = 58; y <= groundY; y += 56) {
         ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(W - 30, y); ctx.stroke();
       }
 
-      // Leaning Tower architectural silhouette
       ctx.save();
       ctx.translate(125, groundY);
       ctx.rotate(4 * Math.PI / 180);
@@ -278,17 +387,14 @@
       }
       ctx.restore();
 
-      // Ground
       ctx.strokeStyle = "#121212";
       ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(20, groundY); ctx.lineTo(W - 20, groundY); ctx.stroke();
 
-      // Environment badge
       ctx.fillStyle = isVacuum ? "#E63B2E" : "#121212";
       ctx.font = "700 11px 'JetBrains Mono', monospace";
       ctx.fillText(isVacuum ? "CHẾ ĐỘ: BUỒNG CHÂN KHÔNG (0 Pa)" : "CHẾ ĐỘ: CÓ KHÔNG KHÍ (1 atm)", 220, 30);
 
-      // Heavy Sphere
       ctx.fillStyle = "#121212";
       ctx.beginPath(); ctx.arc(310, ballY, 17, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#F2EFE9";
@@ -296,7 +402,6 @@
       ctx.textAlign = "center";
       ctx.fillText(massKg + "kg", 310, ballY + 3);
 
-      // Feather
       ctx.strokeStyle = "#E63B2E";
       ctx.fillStyle = "rgba(230,59,46,0.22)";
       ctx.lineWidth = 2;
@@ -344,8 +449,8 @@
       var groundY = cv.height - 59;
       var startY = 58;
       var distPx = groundY - startY;
-      var tRealMax = 3.38; // sqrt(2*56/9.81)
-      var animDur = 1.65; // scaled seconds
+      var tRealMax = 3.38;
+      var animDur = 1.65;
       var t0 = performance.now();
 
       function step(now) {
@@ -364,7 +469,6 @@
           raf = requestAnimationFrame(step);
         } else {
           if (!isVacuum) {
-            // Let feather finish drifting gently
             featherY = groundY;
             drawStage(5.85, true);
           }
@@ -375,7 +479,7 @@
             feedback.innerHTML = "<strong>Chính xác!</strong> Trong chân không (không còn sức cản không khí), dù quả cầu nặng <strong>" + massKg + " kg</strong> hay nhẹ đến đâu, gia tốc <code>a = F/m = (m·g)/m = g ≈ 9.81 m/s²</code> luôn như nhau — cả hai chạm đất đồng thời ở <strong>t ≈ 3.38 s</strong>!";
           } else {
             feedback.className = "feedback-panel is-warn";
-            feedback.innerHTML = "<strong>Dự đoán chưa khớp thực nghiệm — Hãy tự kiểm chứng lại:</strong> Bạn dự đoán hai vật rơi lệch nhau, nhưng trên buồng chân không cả quả cầu <strong>" + massKg + " kg</strong> lẫn lông vũ đều chạm đất cùng lúc (3.38 s)! Lí do: vật nặng chịu lực hút lớn hơn nhưng cũng có quán tính <code>m</code> lớn hơn tương ứng, nên gia tốc <code>g</code> bằng nhau. Chỉ khi chuyển sang nút <em>[CÓ KHÔNG KHÍ]</em> thì sức cản mới làm lông vũ rơi chậm.";
+            feedback.innerHTML = "<strong>Dự đoán chưa khớp thực nghiệm — Hãy tự kiểm chứng lại:</strong> Bạn dự đoán hai vật rơi lệch nhau, nhưng trên buồng chân không cả quả cầu <strong>" + massKg + " kg</strong> lẫn lông vũ đều chạm đất cùng lúc (3.38 s)! Lí do: vật nặng chịu lực hút lớn hơn nhưng cũng có quán tính <code>m</code> lớn hơn tương ứng, nên gia tốc <code>g</code> bằng nhau.";
           }
         }
       }
@@ -397,7 +501,7 @@
   })();
 
   /* ------------------------------------------------------------------------
-     4. TRẠM TƯƠNG TÁC 02: ĐĨA FARADAY & KIỂM TRA BIẾN THIÊN TỪ THÔNG
+     6. TRẠM TƯƠNG TÁC 02: ĐĨA FARADAY & KIỂM TRA BIẾN THIÊN TỪ THÔNG
      ------------------------------------------------------------------------ */
   (function initFaradayStation() {
     var cv = document.getElementById("faraday-study-canvas");
@@ -437,7 +541,6 @@
       angle += (rpm / 300) * 0.14;
       var emf = rpm * bField * 0.2;
 
-      // Copper disk
       var dx = 195, dy = 180, r = 115;
       ctx.save();
       ctx.translate(dx, dy);
@@ -452,7 +555,6 @@
       }
       ctx.restore();
 
-      // Magnet zone
       ctx.strokeStyle = "#E63B2E";
       ctx.fillStyle = "rgba(230,59,46,0.12)";
       ctx.fillRect(dx + 35, dy - 55, 92, 110);
@@ -461,7 +563,6 @@
       ctx.font = "700 11px 'JetBrains Mono', monospace";
       ctx.fillText("NAM CHÂM B = " + bField.toFixed(1) + "T", dx + 22, dy - 64);
 
-      // Galvanometer dial
       var gx = 465, gy = 180, gr = 68;
       ctx.strokeStyle = "#121212";
       ctx.lineWidth = 2;
@@ -515,7 +616,7 @@
   })();
 
   /* ------------------------------------------------------------------------
-     5. TRẠM TƯƠNG TÁC 03: BỨC XẠ VẬT ĐEN TUYỆT ĐỐI (CỔ ĐIỂN vs PLANCK 1900)
+     7. TRẠM TƯƠNG TÁC 03: BỨC XẠ VẬT ĐEN TUYỆT ĐỐI (CỔ ĐIỂN vs PLANCK 1900)
      ------------------------------------------------------------------------ */
   (function initPlanckStation() {
     var cv = document.getElementById("planck-study-canvas");
@@ -537,21 +638,18 @@
 
       var ox = 56, oy = H - 44, gw = W - 84, gh = H - 76;
 
-      // UV zone shading
       ctx.fillStyle = "rgba(255,77,42,0.14)";
       ctx.fillRect(ox, 28, gw * 0.25, oy - 28);
       ctx.fillStyle = "#FF4D2A";
       ctx.font = "700 11px 'JetBrains Mono', monospace";
       ctx.fillText("VÙNG TỬ NGOẠI (UV)", ox + 8, 48);
 
-      // Axes
       ctx.strokeStyle = "#F2EFE9";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(ox, 24); ctx.lineTo(ox, oy); ctx.lineTo(ox + gw, oy);
       ctx.stroke();
 
-      // Classical Rayleigh-Jeans (diverges to infinity as lambda -> 0)
       ctx.save();
       ctx.beginPath(); ctx.rect(ox, 24, gw, oy - 24); ctx.clip();
       ctx.strokeStyle = "#FF4D2A";
@@ -560,7 +658,7 @@
       ctx.beginPath();
       var tScale = T / 5000;
       for (var i = 4; i <= 200; i++) {
-        var lam = (i / 200) * 2400; // nm
+        var lam = (i / 200) * 2400;
         var uClass = (tScale * 1.1e11) / Math.pow(lam, 3.6);
         var px = ox + (i / 200) * gw;
         var py = oy - Math.min(gh + 40, uClass * gh);
@@ -569,12 +667,11 @@
       }
       ctx.stroke();
 
-      // Planck Quantum Curve
       ctx.setLineDash([]);
       ctx.strokeStyle = "#F2EFE9";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      var c2 = 1.4388e7; // nm * K
+      var c2 = 1.4388e7;
       var normPeak = 1 / (Math.pow(580, 5) * (Math.exp(c2 / (580 * 5500)) - 1));
       for (var j = 4; j <= 200; j++) {
         var lamP = (j / 200) * 2400;
@@ -600,7 +697,7 @@
   })();
 
   /* ------------------------------------------------------------------------
-     6. PHIẾU TỰ KIỂM TRA 04 CÂU (XỬ LÝ TRỐNG / SAI CÓ GỢI Ý TỰ SỬA / ĐẶT LẠI)
+     8. PHIẾU TỰ KIỂM TRA 04 CÂU (XỬ LÝ TRỐNG / SAI CÓ GỢI Ý TỰ SỬA / ĐẶT LẠI)
      ------------------------------------------------------------------------ */
   (function initSelfTest() {
     var form = document.getElementById("self-test-form");
@@ -662,90 +759,3 @@
     });
   })();
 })();
-/* ============================================================================
-   MODULE MỞ RỘNG: HỆ QUY CHIẾU BIẾN HÌNH #SEC-GALLERY & SỔ TAY THÍ NGHIỆM
-   ============================================================================ */
-(function () {
-  "use strict";
-
-  // 1. Nút bật/tắt [SỔ TAY THÍ NGHIỆM // LAB NOTES]
-  const labNotesBtn = document.getElementById("btn-lab-notes");
-  if (labNotesBtn) {
-    labNotesBtn.addEventListener("click", () => {
-      const isActive = document.body.classList.toggle("lab-notes-active");
-      labNotesBtn.setAttribute("aria-pressed", String(isActive));
-      if (window.ScrollTrigger) {
-        setTimeout(() => ScrollTrigger.refresh(), 200);
-      }
-    });
-  }
-
-  // 2. Cảm biến Hệ quy chiếu Vật lí & Quán tính cuộn trong #sec-gallery
-  const reelCards = Array.from(document.querySelectorAll("#sec-gallery .reel-card"));
-  const telemetryYear = document.getElementById("telemetry-year");
-  const telemetryFrame = document.getElementById("telemetry-frame");
-  const telemetryEq = document.getElementById("telemetry-eq");
-  const telemetryFill = document.getElementById("telemetry-fill");
-  const formulaStream = document.getElementById("kinetic-formula-stream");
-
-  if (!reelCards.length) return;
-
-  let lastScrollY = window.scrollY;
-  let currentSkew = 0;
-
-  function updateGalleryPhysicsState() {
-    const viewportCenter = window.innerWidth * 0.5;
-    let closestCard = reelCards[0];
-    let minDistance = Infinity;
-    let closestIndex = 0;
-
-    reelCards.forEach((card, index) => {
-      const rect = card.getBoundingClientRect();
-      const cardCenter = rect.left + rect.width * 0.5;
-      const dist = Math.abs(cardCenter - viewportCenter);
-      if (dist < minDistance) {
-        minDistance = dist;
-        closestCard = card;
-        closestIndex = index;
-      }
-    });
-
-    // Kích hoạt trạng thái Focus cho thẻ đang ở tâm Hệ quy chiếu
-    reelCards.forEach((card) => {
-      card.classList.toggle("is-in-focus", card === closestCard);
-    });
-
-    // Cập nhật thông số lên bảng Telemetry HUD
-    if (closestCard) {
-      if (telemetryYear) telemetryYear.textContent = closestCard.dataset.year || "1687";
-      if (telemetryFrame) telemetryFrame.textContent = closestCard.dataset.frameLabel || "";
-      if (telemetryEq) telemetryEq.textContent = closestCard.dataset.eq || "";
-      if (telemetryFill) {
-        const pct = ((closestIndex + 1) / reelCards.length) * 100;
-        telemetryFill.style.width = pct.toFixed(1) + "%";
-      }
-    }
-
-    // Hiệu ứng nghiêng quán tính vận tốc cuộn (Inertial Velocity Skew) & chạy chữ công thức nền
-    const dy = window.scrollY - lastScrollY;
-    lastScrollY = window.scrollY;
-    const targetSkew = Math.max(-4.5, Math.min(4.5, dy * -0.08));
-    currentSkew += (targetSkew - currentSkew) * 0.25;
-
-    reelCards.forEach((card) => {
-      const scaleVal = card.classList.contains("is-in-focus") ? 1.02 : 0.985;
-      card.style.transform = `skewX(${currentSkew.toFixed(2)}deg) scale(${scaleVal})`;
-    });
-
-    if (formulaStream) {
-      const shiftX = (window.scrollY * -0.35) % 1200;
-      formulaStream.style.transform = `translate3d(${shiftX}px, -50%, 0)`;
-    }
-  }
-
-  window.addEventListener("scroll", updateGalleryPhysicsState, { passive: true });
-  window.addEventListener("resize", updateGalleryPhysicsState);
-  updateGalleryPhysicsState();
-})();
-
-   

@@ -1,12 +1,12 @@
 /* ==========================================================================
-   STUDY.CSS — BIÊN NIÊN SỬ VẬT LÍ HỌC (SCROLL-DRIVEN EDITORIAL CODEX — SẢN PHẨM B)
-   Swiss Editorial Typography • Smooth Polarity Inversion (Light -> Dark)
+   STUDY.CSS — BIÊN NIÊN SỬ VẬT LÍ HỌC (SCROLL-DRIVEN OBYS EDITORIAL CODEX)
+   Lenis + GSAP ScrollTrigger Morphing • Pinned Astrolabe & Horizontal Reel
    ========================================================================== */
 
 :root,
 html[data-theme="light"] {
   --bg: #F2EFE9;
-  --bg-card: rgba(232, 227, 217, 0.72);
+  --bg-card: rgba(232, 227, 217, 0.78);
   --bg-elev: #E6E0D4;
   --fg: #121212;
   --fg-muted: rgba(18, 18, 18, 0.66);
@@ -17,7 +17,7 @@ html[data-theme="light"] {
 
 html[data-theme="dark"] {
   --bg: #0E0E0E;
-  --bg-card: rgba(26, 26, 26, 0.78);
+  --bg-card: rgba(24, 24, 24, 0.84);
   --bg-elev: #171717;
   --fg: #F2EFE9;
   --fg-muted: rgba(242, 239, 233, 0.68);
@@ -34,8 +34,8 @@ html[data-theme="dark"] {
   padding: 0;
 }
 
-html {
-  scroll-behavior: smooth;
+html.lenis, html.lenis body {
+  height: auto;
 }
 
 body {
@@ -44,8 +44,8 @@ body {
   font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
   line-height: 1.62;
   overflow-x: hidden;
-  transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-              color 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mono {
@@ -75,7 +75,7 @@ code {
   height: 100vh;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.55;
+  opacity: 0.52;
 }
 
 /* Sticky Editorial Navigation Bar */
@@ -84,10 +84,10 @@ code {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 100;
+  z-index: 200;
   background-color: var(--bg);
   border-bottom: 1px solid var(--border);
-  transition: background-color 0.5s ease;
+  transition: background-color 0.55s ease;
 }
 
 .study-nav-bar {
@@ -117,7 +117,7 @@ code {
 
 .nav-links {
   display: flex;
-  gap: 20px;
+  gap: 18px;
 }
 
 .nav-links a {
@@ -176,7 +176,9 @@ code {
   padding-top: 52px;
 }
 
-/* Hero Section */
+/* ==========================================================================
+   HERO SECTION (PARTING DISPLAY TYPE & CHAMFERED PORTRAIT MORPH)
+   ========================================================================== */
 .hero-section {
   max-width: 1440px;
   margin: 0 auto;
@@ -198,13 +200,17 @@ code {
   display: flex;
   justify-content: space-between;
   font-weight: 900;
-  font-size: clamp(4rem, 13.8vw, 13.2rem);
+  font-size: clamp(4rem, 13.5vw, 13rem);
   line-height: 0.94;
   letter-spacing: -0.055em;
   text-transform: uppercase;
   padding: 3.5vh 0 4vh;
   border-bottom: 1px solid var(--border-strong);
-  transform-origin: center top;
+  will-change: transform;
+}
+
+.hero-giant-word span {
+  display: inline-block;
   will-change: transform;
 }
 
@@ -251,13 +257,15 @@ code {
   height: clamp(300px, 46vh, 460px);
   overflow: hidden;
   position: relative;
+  clip-path: polygon(0% 0%, 88% 0%, 100% 14%, 100% 100%, 12% 100%, 0% 86%);
+  will-change: clip-path;
 }
 
 .poster-img-wrap img,
 .reel-photo img,
 .bio-img img {
   width: 100%;
-  height: 112%;
+  height: 116%;
   object-fit: cover;
   object-position: center 20%;
   filter: grayscale(100%) contrast(1.14);
@@ -279,27 +287,50 @@ code {
   flex-wrap: wrap;
 }
 
-/* Chapter Sections */
-.chapter-section {
+/* ==========================================================================
+   SECTION 01: PINNED SCROLL-SCRUBBED SHAPE MORPH (ASTROLABE + POLYGON)
+   ========================================================================== */
+.morph-pin-section {
+  position: relative;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 9vh 3vw;
+  padding: 6vh 3vw;
   border-bottom: 1px solid var(--border-strong);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+}
+
+.morph-stage-inner {
+  width: 100%;
 }
 
 .section-index-row {
   display: flex;
   align-items: flex-end;
   gap: 28px;
-  padding-bottom: 22px;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--border-strong);
-  margin-bottom: 38px;
+  margin-bottom: 34px;
+}
+
+.morph-head {
+  justify-content: space-between;
+}
+
+.morph-era-pill {
+  margin-left: auto;
+  padding: 6px 14px;
+  background-color: var(--accent);
+  color: #F2EFE9;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .big-sec-no {
   font-family: 'Be Vietnam Pro', sans-serif;
   font-weight: 900;
-  font-size: clamp(3.4rem, 6.2vw, 6rem);
+  font-size: clamp(3.2rem, 5.8vw, 5.6rem);
   line-height: 0.85;
   letter-spacing: -0.05em;
   color: var(--accent);
@@ -307,14 +338,129 @@ code {
 
 .section-heading-group h2 {
   font-weight: 900;
-  font-size: clamp(1.6rem, 2.9vw, 2.9rem);
+  font-size: clamp(1.5rem, 2.65vw, 2.65rem);
   line-height: 1.1;
   letter-spacing: -0.035em;
   text-transform: uppercase;
   margin-top: 6px;
 }
 
-/* 3-Column Sculptural Cards */
+.morph-grid {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  gap: 3.2vw;
+  align-items: center;
+}
+
+.morph-visual-col {
+  position: relative;
+  height: clamp(340px, 52vh, 490px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.astrolabe-ring {
+  position: absolute;
+  width: min(390px, 44vh);
+  height: min(390px, 44vh);
+  border: 1px dashed var(--border-strong);
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ring-tick {
+  position: absolute;
+  color: var(--accent);
+  font-weight: 700;
+}
+.ring-tick.t-0   { top: -18px; left: 50%; transform: translateX(-50%); }
+.ring-tick.t-90  { right: -28px; top: 50%; transform: translateY(-50%); }
+.ring-tick.t-180 { bottom: -18px; left: 50%; transform: translateX(-50%); }
+.ring-tick.t-270 { left: -32px; top: 50%; transform: translateY(-50%); }
+
+.morph-aperture-box {
+  position: relative;
+  width: min(340px, 38vh);
+  height: min(340px, 38vh);
+  background: #121212;
+  overflow: hidden;
+  will-change: clip-path, transform;
+}
+
+.morph-layer-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  filter: grayscale(100%) contrast(1.16);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.morph-layer-img.is-visible {
+  opacity: 1;
+}
+
+.morph-shape-tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px 12px;
+  background: rgba(18, 18, 18, 0.85);
+  color: #F2EFE9;
+  text-align: center;
+  font-size: 10.5px;
+}
+
+.morph-cards-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.morph-era-card {
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  padding: 20px 24px;
+  opacity: 0.42;
+  transform: translateX(14px);
+  transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.35s ease, background-color 0.35s ease;
+}
+
+.morph-era-card.is-active {
+  opacity: 1;
+  transform: translateX(0);
+  border-color: var(--accent);
+  border-left: 4px solid var(--accent);
+  background: var(--bg-elev);
+}
+
+.morph-era-card h3 {
+  font-size: 1.22rem;
+  font-weight: 800;
+  margin: 8px 0 6px;
+}
+
+.morph-era-card p {
+  font-size: 0.94rem;
+  color: var(--fg-muted);
+}
+
+/* ==========================================================================
+   CHAPTER SECTIONS & 3-COLUMN CARDS
+   ========================================================================== */
+.chapter-section {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 9vh 3vw;
+  border-bottom: 1px solid var(--border-strong);
+}
+
 .stages-ribbon-track {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -328,30 +474,25 @@ code {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
 }
 
 .stage-top {
   display: flex;
   justify-content: space-between;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--border);
 }
 
 .stage-sculpt-card h3 {
-  font-size: 1.32rem;
+  font-size: 1.28rem;
   font-weight: 800;
-  line-height: 1.24;
 }
 
-.stage-highlight {
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  color: var(--fg-muted);
-}
-
-/* Interactive Workbench Stations */
+/* ==========================================================================
+   INTERACTIVE WORKBENCH STATIONS
+   ========================================================================== */
 .interactive-workbench {
   display: grid;
   grid-template-columns: 52% 48%;
@@ -460,14 +601,8 @@ code {
   color: #F2EFE9;
 }
 
-.primary-btn:hover {
-  opacity: 0.9;
-}
-
-.ghost-btn:hover,
-.pill-btn:hover {
-  border-color: var(--accent);
-}
+.primary-btn:hover { opacity: 0.9; }
+.ghost-btn:hover, .pill-btn:hover { border-color: var(--accent); }
 
 .feedback-panel {
   padding: 12px 14px;
@@ -477,13 +612,8 @@ code {
   line-height: 1.55;
 }
 
-.feedback-panel.is-warn {
-  border-left-color: #E67700;
-}
-
-.feedback-panel.is-ok {
-  border-left-color: #2F9E44;
-}
+.feedback-panel.is-warn { border-left-color: #E67700; }
+.feedback-panel.is-ok { border-left-color: #2F9E44; }
 
 .workbench-canvas-box {
   border: 1px solid var(--border-strong);
@@ -506,10 +636,16 @@ code {
   border: 1px solid var(--border);
 }
 
-/* Horizontal Scroll-Pinned Archival Gallery */
+/* ==========================================================================
+   SECTION 03: PINNED HORIZONTAL FILMSTRIP REEL
+   ========================================================================== */
 .gallery-pin-section {
-  padding: 8vh 0;
   border-bottom: 1px solid var(--border-strong);
+}
+
+.gallery-pin-wrapper {
+  padding: 7vh 0 4vh;
+  overflow: hidden;
 }
 
 .gallery-sticky-head,
@@ -519,35 +655,37 @@ code {
   padding: 0 3vw;
 }
 
+.faraday-station-box {
+  padding-bottom: 8vh;
+}
+
 .horizontal-reel-viewport {
   width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 16px 3vw 36px;
-  scrollbar-width: thin;
+  overflow: hidden;
+  padding: 10px 3vw 24px;
 }
 
 .horizontal-reel-track {
   display: flex;
-  gap: 24px;
+  gap: 26px;
   width: max-content;
   will-change: transform;
 }
 
 .reel-card {
-  width: clamp(300px, 28vw, 390px);
+  width: clamp(310px, 28vw, 395px);
   border: 1px solid var(--border-strong);
   background: var(--bg-card);
   padding: 22px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  position: relative;
+  will-change: transform;
 }
 
 .reel-year {
   font-weight: 900;
-  font-size: 3.2rem;
+  font-size: 3.1rem;
   line-height: 0.9;
   letter-spacing: -0.05em;
   color: var(--accent);
@@ -555,18 +693,18 @@ code {
 
 .reel-photo {
   width: 100%;
-  height: 215px;
+  height: 210px;
   overflow: hidden;
   border: 1px solid var(--border);
 }
 
 .reel-card h3 {
-  font-size: 1.25rem;
+  font-size: 1.24rem;
   font-weight: 800;
 }
 
 .reel-card p {
-  font-size: 0.92rem;
+  font-size: 0.91rem;
   color: var(--fg-muted);
 }
 
@@ -574,7 +712,7 @@ code {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   border: 1px solid var(--border-strong);
-  margin-top: 20px;
+  margin-top: 24px;
   background: var(--bg-card);
 }
 
@@ -586,11 +724,19 @@ code {
   gap: 6px;
 }
 
-.b-item:last-child {
-  border-right: none;
+.b-item:last-child { border-right: none; }
+
+/* ==========================================================================
+   SECTION 04: MODERN ZONE & SINGULARITY PORTAL BADGE
+   ========================================================================== */
+.singularity-portal-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  margin-bottom: 18px;
 }
 
-/* Modern Biographies */
 .modern-pillars-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -630,13 +776,8 @@ code {
   gap: 10px;
 }
 
-.test-card.is-correct {
-  border-color: #2F9E44;
-}
-
-.test-card.is-wrong {
-  border-color: #FF4D2A;
-}
+.test-card.is-correct { border-color: #2F9E44; }
+.test-card.is-wrong { border-color: #FF4D2A; }
 
 .test-q {
   font-weight: 800;
@@ -668,7 +809,6 @@ code {
   background: var(--bg-elev);
 }
 
-/* Footer */
 .study-footer {
   max-width: 1440px;
   margin: 0 auto;
@@ -685,6 +825,7 @@ code {
 
 @media (max-width: 960px) {
   .hero-editorial-grid,
+  .morph-grid,
   .stages-ribbon-track,
   .interactive-workbench,
   .modern-pillars-grid,
@@ -692,270 +833,5 @@ code {
   .branches-4-strip {
     grid-template-columns: 1fr;
   }
-  .nav-links {
-    display: none;
-  }
-}
-/* ============================================================================
-   NÂNG CẤP ĐỘC QUYỀN VẬT LÍ 10: HỆ QUY CHIẾU BIẾN HÌNH & SỔ TAY THÍ NGHIỆM
-   ============================================================================ */
-
-/* 1. Nút bật/tắt Sổ tay thí nghiệm (Lab Notes Mode) trên Navbar */
-.lab-notes-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.7rem;
-  padding: 5px 10px;
-  border: 1px solid var(--line-strong);
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-.lab-notes-toggle .toggle-indicator {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ink-muted);
-  transition: background 0.2s ease, box-shadow 0.2s ease;
-}
-.lab-notes-toggle:hover,
-.lab-notes-toggle[aria-pressed="true"] {
-  border-color: var(--vermilion);
-  background: rgba(232, 69, 30, 0.1);
-  color: var(--vermilion);
-}
-.lab-notes-toggle[aria-pressed="true"] .toggle-indicator {
-  background: var(--vermilion);
-  box-shadow: 0 0 8px var(--vermilion);
-}
-
-/* Các khối ghi chú ẩn mặc định, bung ra mượt mà khi bật [SỔ TAY THÍ NGHIỆM] */
-.lab-note-badge,
-.lab-note-inline,
-.lab-note-card {
-  display: none;
-  font-size: 0.73rem;
-  line-height: 1.55;
-  color: var(--vermilion);
-  background: rgba(232, 69, 30, 0.08);
-  border-left: 3px solid var(--vermilion);
-  padding: 8px 10px;
-  margin-top: 10px;
-}
-body.lab-notes-active .lab-note-badge,
-body.lab-notes-active .lab-note-inline,
-body.lab-notes-active .lab-note-card {
-  display: block;
-  animation: noteReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes noteReveal {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* 2. Thanh Telemetry HUD ở đầu #sec-gallery */
-.gallery-telemetry-bar {
-  max-width: 1440px;
-  margin: 14px auto 0;
-  display: grid;
-  grid-template-columns: 140px 1fr 240px 160px;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 16px;
-  background: var(--bg-card);
-  border: 1px solid var(--line-strong);
-  font-size: 0.74rem;
-}
-.telemetry-cell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  overflow: hidden;
-}
-.telemetry-cell .t-label {
-  color: var(--ink-muted);
-}
-.telemetry-progress-mini {
-  height: 4px;
-  background: var(--line);
-  position: relative;
-  overflow: hidden;
-}
-.telemetry-progress-fill {
-  height: 100%;
-  width: 16%;
-  background: var(--vermilion);
-  transition: width 0.15s ease;
-}
-
-/* 3. Dải phương trình Vật lí chạy ngầm (Kinetic Formula Stream) */
-.horizontal-reel-viewport {
-  position: relative;
-}
-.kinetic-formula-stream {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  transform: translateY(-50%);
-  font-size: clamp(2.8rem, 6vw, 5.5rem);
-  font-weight: 800;
-  white-space: nowrap;
-  color: rgba(17, 17, 17, 0.045);
-  pointer-events: none;
-  user-select: none;
-  z-index: 0;
-  will-change: transform;
-}
-
-/* 4. Hệ quy chiếu biến hình cho từng thẻ nhà bác học trong #sec-gallery */
-.reel-card {
-  position: relative;
-  z-index: 1;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.35s ease,
-              box-shadow 0.35s ease,
-              border-radius 0.45s ease;
-  will-change: transform;
-}
-.reel-card.is-in-focus {
-  border-color: var(--vermilion);
-  box-shadow: 10px 10px 0 rgba(232, 69, 30, 0.18);
-}
-
-.frame-corner-index {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.68rem;
-  color: var(--ink-muted);
-  border-bottom: 1px dashed var(--line);
-  padding-bottom: 6px;
-  margin-bottom: 4px;
-}
-.reel-card.is-in-focus .frame-corner-index {
-  color: var(--vermilion);
-  border-bottom-color: var(--vermilion);
-}
-
-.reel-photo {
-  position: relative;
-  transition: border-radius 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-              clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.4s ease;
-}
-.physics-frame-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-/* Hình thái 3.1: Newton — Khung Trọng Trường Dọc (Gravity Vector) */
-.reel-card[data-frame-mode="gravity"].is-in-focus .reel-photo {
-  border-left: 3px solid var(--vermilion);
-  border-right: 3px solid var(--vermilion);
-}
-.vector-line-v {
-  position: absolute;
-  right: 14px;
-  top: 12px;
-  bottom: 12px;
-  width: 2px;
-  background: var(--vermilion);
-}
-.vector-tag {
-  position: absolute;
-  right: 22px;
-  bottom: 12px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 0.65rem;
-  padding: 2px 6px;
-}
-
-/* Hình thái 3.2: James Watt — Khung Áp Suất Nhiệt Động Bo Góc (Thermo Chamber) */
-.reel-card[data-frame-mode="thermo"] .reel-photo {
-  border-radius: 20px;
-}
-.reel-card[data-frame-mode="thermo"].is-in-focus {
-  border-radius: 24px;
-}
-.piston-gauge {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-  background: rgba(17, 17, 17, 0.82);
-  color: #F4F1EA;
-  font-size: 0.64rem;
-  padding: 3px 8px;
-  border-radius: 99px;
-}
-
-/* Hình thái 3.3: Volta — Khung Lưỡng Cực Điện Hóa (+ / -) */
-.pole-badge {
-  position: absolute;
-  top: 10px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 3px 8px;
-}
-.pole-badge.pos {
-  left: 10px;
-  background: var(--vermilion);
-  color: #fff;
-}
-.pole-badge.neg {
-  right: 10px;
-  background: var(--cobalt);
-  color: #fff;
-}
-
-/* Hình thái 3.4: Ampère — Khung Vòm Đường Sức Từ (Magnetic Arch) */
-.reel-card[data-frame-mode="ampere"] .reel-photo {
-  border-radius: 120px 120px 12px 12px;
-}
-.compass-ring {
-  position: absolute;
-  inset: 14px;
-  border: 1px dashed rgba(232, 69, 30, 0.7);
-  border-radius: 110px 110px 8px 8px;
-}
-
-/* Hình thái 3.5: Faraday — Khung Đĩa Đồng Tròn Xoay 360 độ (Rotary Disc) */
-.reel-card[data-frame-mode="faraday-disc"] .reel-photo {
-  border-radius: 50%;
-  aspect-ratio: 1 / 1;
-  width: 215px;
-  height: 215px;
-  margin: 0 auto;
-  border: 2px solid var(--vermilion);
-}
-.rotor-ring-svg {
-  width: 100%;
-  height: 100%;
-  color: var(--vermilion);
-  animation: faradaySpin 14s linear infinite;
-}
-@keyframes faradaySpin {
-  to { transform: rotate(360deg); }
-}
-
-/* Hình thái 3.6: Maxwell — Khung Lăng Kính Quang Học Cắt Vát (Optical Prism) */
-.reel-card[data-frame-mode="maxwell-prism"] .reel-photo {
-  clip-path: polygon(8% 0%, 100% 0%, 92% 100%, 0% 100%);
-}
-.spectrum-bar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 5px;
-  background: linear-gradient(90deg, #ff3b1d, #ffbe0b, #15803d, #1d4ed8, #7e22ce);
-}
-
-@media (max-width: 980px) {
-  .gallery-telemetry-bar {
-    grid-template-columns: 1fr 1fr;
-  }
+  .nav-links { display: none; }
 }
